@@ -216,7 +216,11 @@ $\beta$ is an elasticity: $\beta = 1$ means a district with 10% more exposed peo
 
 $$I = \frac{n}{\sum_i \sum_j w_{ij}} \cdot \frac{\sum_i \sum_j w_{ij}\, e_i e_j}{\sum_i e_i^2}$$
 
-Its significance comes from 999 random permutations of residuals across districts (`spdep::moran.mc`), rather than from a normal approximation.
+Its significance comes from 999 random permutations of residuals across districts (`spdep::moran.mc`), rather than from a normal approximation. Global Moran's I says *whether* residuals cluster; **local Moran's I (LISA)** says *where*. For each district $i$,
+
+$$I_i = z_i \sum_j w_{ij} z_j$$
+
+where $z$ are standardized residuals. A large positive $I_i$ means district $i$ and its neighbours have similar residuals. Each $I_i$ is tested against 999 conditional permutations, which reshuffle the neighbours' values while holding district $i$ fixed (`spdep::localmoran_perm`). Significant districts are classed by quadrant: **High–High** (an over-funded district among over-funded neighbours), **Low–Low** (under-funded among under-funded), and the two outlier types.
 
 **5. Spatial lag model (H3).** If residuals cluster, M4 is refitted with a spatially lagged outcome (`spatialreg::lagsarlm`):
 
@@ -510,6 +514,78 @@ kable(imp, row.names = FALSE,
 
 Residuals from the full OLS model remain positively autocorrelated (Moran's I = `r fmt(mmc4$statistic, 3)`, permutation p = `r fmt(mmc4$p.value, 3)`): districts that receive more than the model predicts tend to neighbour other such districts. The spatial lag model (ρ = `r fmt(sl$rho, 2)`) fits better and leaves no significant residual clustering (p = `r fmt(mmcl$p.value, 3)`), while the substantive pattern for size and island group is unchanged.
 
+**Where is the clustering?** Global Moran's I summarizes clustering across the whole country. Local Moran's I (LISA) identifies the specific districts where unexplained spending clusters, using the M4 residuals: positive residuals mark districts that receive more than their exposure, poverty, size and geography predict, and negative residuals mark those that receive less.
+
+```{r}
+#| label: lisa
+set.seed(6805)
+e  <- residuals(fits$M4)
+lm_loc <- if (exists("localmoran_perm")) {
+  localmoran_perm(e, lw, nsim = 999)        # permutation p-values
+} else {
+  localmoran(e, lw)                         # older spdep: analytic
+}
+p_col <- grep("folded", colnames(lm_loc), value = TRUE)[1]
+if (is.na(p_col)) p_col <- grep("^Pr", colnames(lm_loc), value = TRUE)[1]
+z      <- as.numeric(scale(e))
+lag_z  <- lag.listw(lw, z)
+
+lisa_levels <- c("High–High: over-funded cluster",
+                 "Low–Low: under-funded cluster",
+                 "High–Low: over-funded outlier",
+                 "Low–High: under-funded outlier",
+                 "Not significant")
+lisa <- cs_sf |>
+  mutate(resid = e, p_lisa = lm_loc[, p_col],
+         cluster = case_when(
+           p_lisa >= 0.05 ~ lisa_levels[5],
+           z > 0 & lag_z > 0 ~ lisa_levels[1],
+           z < 0 & lag_z < 0 ~ lisa_levels[2],
+           z > 0 & lag_z < 0 ~ lisa_levels[3],
+           TRUE ~ lisa_levels[4]),
+         cluster = factor(cluster, levels = lisa_levels))
+
+n_cl <- table(lisa$cluster)
+hh <- lisa |> st_drop_geometry() |>
+  filter(cluster == lisa_levels[1])
+ll <- lisa |> st_drop_geometry() |>
+  filter(cluster == lisa_levels[2])
+top_reg <- function(d) {
+  if (nrow(d) == 0) return("none")
+  tb <- sort(table(d$region), decreasing = TRUE)
+  paste0(names(tb)[1], " (", tb[1], " of ", nrow(d), ")")
+}
+```
+
+```{r}
+#| label: fig-lisa
+#| fig-cap: "Local Moran's I (LISA) clusters of M4 residuals, 999 conditional permutations, p < 0.05, 5-nearest-neighbour weights. Blue: districts receiving more money than predicted, next to others that also do. Red: districts receiving less, next to others that also do. Light colours: spatial outliers. Mid-grey: no NOAH map."
+#| fig-height: 7
+ggplot() +
+  geom_sf(data = units, fill = "grey70", colour = "white",
+          linewidth = 0.05) +
+  geom_sf(data = lisa, aes(fill = cluster), colour = "white",
+          linewidth = 0.05) +
+  scale_fill_manual(values = c("#2166AC", "#B2182B", "#92C5DE",
+                               "#F4A582", "grey90"),
+                    drop = FALSE, name = NULL) +
+  theme_void() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+```{r}
+#| label: lisa-table
+hh |>
+  arrange(desc(resid)) |>
+  transmute(District = unit_name, Region = region,
+            `Money vs. predicted` = paste0("+", pct(exp(resid) - 1, 0)),
+            `Local p` = fmt(p_lisa, 3)) |>
+  kable(caption = "Districts in High–High clusters: more flood control money than M4 predicts, surrounded by districts that also receive more")
+```
+
+`r n_cl[[1]]` districts form High–High clusters and `r n_cl[[2]]` form Low–Low clusters; `r n_cl[[3]] + n_cl[[4]]` more are spatial outliers. The largest share of High–High districts is in `r top_reg(hh)`, and of Low–Low districts in `r top_reg(ll)`. These clusters are the places where the national pattern of unexplained spending is concentrated, and they are where further explanations (river basins shared across district lines, hazards that the NOAH maps miss, and political factors) should be tested first. Two cautions apply. With `r nrow(lisa)` local tests at the 5% level, roughly `r round(0.05 * nrow(lisa))` districts could appear significant by chance alone, so individual districts should be read as candidates rather than findings. And a positive residual means only that a district receives more than this model predicts, not that its spending is improper.
+
+
 ### H4: Did the relationship change after 2023?
 
 H4 uses the district × year panel from step 6 of the methods. The interaction terms show whether the exposure and poverty slopes differed in the 2023–2025 formula period. A simpler check follows: the proportionality slope estimated separately for each budget period.
@@ -626,6 +702,8 @@ bind_rows(
   kable(caption = "Formula-period interactions by contract size and without transition years. District × year panel, year fixed effects, SE clustered by district.")
 ```
 
+The two results respond differently to these checks. The disappearance of the poverty penalty holds when continuation contracts are dropped and when the 2022–2023 transition years are excluded, so it is not driven by later phases of earlier projects or by the changeover itself. It is, however, concentrated in large contracts: among small contracts the poverty interaction is close to zero. The post-2023 shift toward poorer districts therefore operates mainly through which large projects were funded, and those projects are the ones most likely to have been planned years earlier. The weaker link to exposure is clearest among small contracts, the ones most likely to be decided within their funding year, where the exposure interaction is negative and statistically significant. The decline in responsiveness to flood exposure is therefore unlikely to be an artifact of older project pipelines. Continuation contracts are identified from project descriptions (Phase 2 or later, "continuation", "completion of"), so this count is a lower bound.
+
 
 ## Discussion
 
@@ -634,6 +712,8 @@ Three findings stand out:
 1. District flood control money is only weakly related to flood need: the proportionality slope is around a quarter, and exposure explains a small share of the variation.
 2. Size and geography matter more than need: population, island group and BARMM status explain more of the variation than exposure, severity or poverty.
 3. The unexplained remainder is spatially clustered, which a spatial lag model absorbs but does not explain.
+
+The LISA clusters show where that remainder sits, and they illustrate why it cannot be read directly as misallocation. The strongest over-funded cluster covers four Bulacan districts together with Pampanga, Tarlac, Navotas and Malabon: the lower Pampanga River basin and the Manila Bay coast, where tidal flooding, land subsidence and storm surge are severe and only partly captured by 100-year river flood maps. The same area is also where investigators have charged officials of a Bulacan district engineering office in the ongoing flood control cases [@pcij_one_year_2026]. A second cluster in Agusan del Norte and Surigao del Sur lies in the Agusan River basin, one of the country's major basins, and Albay and Camiguin face volcanic debris flows that river flood maps do not measure. Each cluster therefore has both a hazard explanation not yet in the model and, in some cases, documented governance problems; separating them requires the basin, hazard and political tests set out in the roadmap.
 
 Several limitations apply:
 
@@ -647,9 +727,11 @@ Finally, the results are associations: the 2023 comparison reflects the formula,
 
 ## Conclusion
 
-Philippine flood control spending between 2016 and 2025 did not follow flood risk in proportion: districts with more people exposed to serious flooding received more, but far less than proportionally more, and the link weakened in the 2023–2025 formula period even as the poverty penalty disappeared. Flood exposure alone explains about `r pct(r2["M1"], 0)` of the variation in district spending; adding size and geography raises this to about `r pct(r2["M3"], 0)`. The remaining variation is unexplained and spatially clustered.
+Philippine flood control spending between 2016 and 2025 did not follow flood risk in proportion. Districts with more people exposed to serious flooding received more money, but far less than proportionally more. Flood exposure alone explains about `r pct(r2["M1"], 0)` of the variation in district spending; adding size and geography raises this to about `r pct(r2["M3"], 0)`. The remaining variation is spatially clustered: districts that receive more than their need predicts tend to neighbour one another.
 
-**Roadmap.** Next steps are (1) adding terrain (slope and ruggedness) to separate cost from allocation; (2) a political block matched to each funding year's Congress, covering House leadership positions, alignment with the President's coalition and political dynasties; (3) a typhoon-shock design testing whether spending responds to realized disasters; and (4) a close-election regression discontinuity following @hartmann_nepotism_2026 to identify causal political effects.
+Allocation changed in the 2023–2025 formula period in two ways. The penalty against poorer districts disappeared, a shift that survives dropping continuation projects and transition years but works mainly through large contracts. The link to flood exposure weakened, most clearly among small contracts, which are the most likely to be decided within their funding year. Because projects are planned years before they are funded, these are changes in how appropriations were distributed, not judgments of any administration, and none of the estimates is causal.
+
+**Roadmap.** Next steps are (1) adding terrain (slope and ruggedness) to separate cost from allocation; (2) a measure of property value at risk, the benefit DPWH's own appraisal rules count; (3) a political block matched to each funding year's Congress, covering House leadership positions, alignment with the President's coalition and political dynasties; and (4) designs that support causal claims: a typhoon-shock event study testing whether spending responds to realized disasters, a close-election regression discontinuity following @hartmann_nepotism_2026, and, if the allocation formula's inputs can be obtained, a comparison of districts the formula should have favoured with those it should not.
 
 ## References {.unnumbered}
 

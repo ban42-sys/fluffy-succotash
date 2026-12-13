@@ -457,7 +457,7 @@ tied to a single congressional district, while some cover several. DEOs
 prepare engineering plans and cost estimates for projects in their
 jurisdiction and, once projects are funded, award them through public
 bidding (\citeproc{ref-pcij_dpwh_guide_2026}{Philippine Center for
-Investigative Journalism 2026}).
+Investigative Journalism 2026b}).
 
 \textbf{Budget approval.} Projects proceed only if funded in the
 national budget: the Department of Budget and Management prepares the
@@ -465,7 +465,7 @@ National Expenditure Program, which Congress amends and enacts as the
 General Appropriations Act. Legislators can add projects at this stage,
 and PCIJ describes some DPWH programs as channels for congressional
 allocations (\citeproc{ref-pcij_dpwh_guide_2026}{Philippine Center for
-Investigative Journalism 2026}).
+Investigative Journalism 2026b}).
 
 \textbf{Formal project requirements.} DPWH's own rules set need-based
 criteria for flood control funding. Each project request must include a
@@ -641,7 +641,20 @@ district neighbours. Moran's I of the regression residuals \(e\) is
 
 Its significance comes from 999 random permutations of residuals across
 districts (\texttt{spdep::moran.mc}), rather than from a normal
-approximation.
+approximation. Global Moran's I says \emph{whether} residuals cluster;
+\textbf{local Moran's I (LISA)} says \emph{where}. For each district
+\(i\),
+
+\[I_i = z_i \sum_j w_{ij} z_j\]
+
+where \(z\) are standardized residuals. A large positive \(I_i\) means
+district \(i\) and its neighbours have similar residuals. Each \(I_i\)
+is tested against 999 conditional permutations, which reshuffle the
+neighbours' values while holding district \(i\) fixed
+(\texttt{spdep::localmoran\_perm}). Significant districts are classed by
+quadrant: \textbf{High--High} (an over-funded district among over-funded
+neighbours), \textbf{Low--Low} (under-funded among under-funded), and
+the two outlier types.
 
 \textbf{5. Spatial lag model (H3).} If residuals cluster, M4 is refitted
 with a spatially lagged outcome (\texttt{spatialreg::lagsarlm}):
@@ -1357,6 +1370,198 @@ spatial lag model (ρ = 0.31) fits better and leaves no significant
 residual clustering (p = 0.240), while the substantive pattern for size
 and island group is unchanged.
 
+\textbf{Where is the clustering?} Global Moran's I summarizes clustering
+across the whole country. Local Moran's I (LISA) identifies the specific
+districts where unexplained spending clusters, using the M4 residuals:
+positive residuals mark districts that receive more than their exposure,
+poverty, size and geography predict, and negative residuals mark those
+that receive less.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{6805}\NormalTok{)}
+\NormalTok{e  }\OtherTok{\textless{}{-}} \FunctionTok{residuals}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M4)}
+\NormalTok{lm\_loc }\OtherTok{\textless{}{-}} \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{exists}\NormalTok{(}\StringTok{"localmoran\_perm"}\NormalTok{)) \{}
+  \FunctionTok{localmoran\_perm}\NormalTok{(e, lw, }\AttributeTok{nsim =} \DecValTok{999}\NormalTok{)        }\CommentTok{\# permutation p{-}values}
+\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
+  \FunctionTok{localmoran}\NormalTok{(e, lw)                         }\CommentTok{\# older spdep: analytic}
+\NormalTok{\}}
+\NormalTok{p\_col }\OtherTok{\textless{}{-}} \FunctionTok{grep}\NormalTok{(}\StringTok{"folded"}\NormalTok{, }\FunctionTok{colnames}\NormalTok{(lm\_loc), }\AttributeTok{value =} \ConstantTok{TRUE}\NormalTok{)[}\DecValTok{1}\NormalTok{]}
+\ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.na}\NormalTok{(p\_col)) p\_col }\OtherTok{\textless{}{-}} \FunctionTok{grep}\NormalTok{(}\StringTok{"\^{}Pr"}\NormalTok{, }\FunctionTok{colnames}\NormalTok{(lm\_loc), }\AttributeTok{value =} \ConstantTok{TRUE}\NormalTok{)[}\DecValTok{1}\NormalTok{]}
+\NormalTok{z      }\OtherTok{\textless{}{-}} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{scale}\NormalTok{(e))}
+\NormalTok{lag\_z  }\OtherTok{\textless{}{-}} \FunctionTok{lag.listw}\NormalTok{(lw, z)}
+
+\NormalTok{lisa\_levels }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"High–High: over{-}funded cluster"}\NormalTok{,}
+                 \StringTok{"Low–Low: under{-}funded cluster"}\NormalTok{,}
+                 \StringTok{"High–Low: over{-}funded outlier"}\NormalTok{,}
+                 \StringTok{"Low–High: under{-}funded outlier"}\NormalTok{,}
+                 \StringTok{"Not significant"}\NormalTok{)}
+\NormalTok{lisa }\OtherTok{\textless{}{-}}\NormalTok{ cs\_sf }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{resid =}\NormalTok{ e, }\AttributeTok{p\_lisa =}\NormalTok{ lm\_loc[, p\_col],}
+         \AttributeTok{cluster =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{           p\_lisa }\SpecialCharTok{\textgreater{}=} \FloatTok{0.05} \SpecialCharTok{\textasciitilde{}}\NormalTok{ lisa\_levels[}\DecValTok{5}\NormalTok{],}
+\NormalTok{           z }\SpecialCharTok{\textgreater{}} \DecValTok{0} \SpecialCharTok{\&}\NormalTok{ lag\_z }\SpecialCharTok{\textgreater{}} \DecValTok{0} \SpecialCharTok{\textasciitilde{}}\NormalTok{ lisa\_levels[}\DecValTok{1}\NormalTok{],}
+\NormalTok{           z }\SpecialCharTok{\textless{}} \DecValTok{0} \SpecialCharTok{\&}\NormalTok{ lag\_z }\SpecialCharTok{\textless{}} \DecValTok{0} \SpecialCharTok{\textasciitilde{}}\NormalTok{ lisa\_levels[}\DecValTok{2}\NormalTok{],}
+\NormalTok{           z }\SpecialCharTok{\textgreater{}} \DecValTok{0} \SpecialCharTok{\&}\NormalTok{ lag\_z }\SpecialCharTok{\textless{}} \DecValTok{0} \SpecialCharTok{\textasciitilde{}}\NormalTok{ lisa\_levels[}\DecValTok{3}\NormalTok{],}
+           \ConstantTok{TRUE} \SpecialCharTok{\textasciitilde{}}\NormalTok{ lisa\_levels[}\DecValTok{4}\NormalTok{]),}
+         \AttributeTok{cluster =} \FunctionTok{factor}\NormalTok{(cluster, }\AttributeTok{levels =}\NormalTok{ lisa\_levels))}
+
+\NormalTok{n\_cl }\OtherTok{\textless{}{-}} \FunctionTok{table}\NormalTok{(lisa}\SpecialCharTok{$}\NormalTok{cluster)}
+\NormalTok{hh }\OtherTok{\textless{}{-}}\NormalTok{ lisa }\SpecialCharTok{|\textgreater{}} \FunctionTok{st\_drop\_geometry}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(cluster }\SpecialCharTok{==}\NormalTok{ lisa\_levels[}\DecValTok{1}\NormalTok{])}
+\NormalTok{ll }\OtherTok{\textless{}{-}}\NormalTok{ lisa }\SpecialCharTok{|\textgreater{}} \FunctionTok{st\_drop\_geometry}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(cluster }\SpecialCharTok{==}\NormalTok{ lisa\_levels[}\DecValTok{2}\NormalTok{])}
+\NormalTok{top\_reg }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(d) \{}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{nrow}\NormalTok{(d) }\SpecialCharTok{==} \DecValTok{0}\NormalTok{) }\FunctionTok{return}\NormalTok{(}\StringTok{"none"}\NormalTok{)}
+\NormalTok{  tb }\OtherTok{\textless{}{-}} \FunctionTok{sort}\NormalTok{(}\FunctionTok{table}\NormalTok{(d}\SpecialCharTok{$}\NormalTok{region), }\AttributeTok{decreasing =} \ConstantTok{TRUE}\NormalTok{)}
+  \FunctionTok{paste0}\NormalTok{(}\FunctionTok{names}\NormalTok{(tb)[}\DecValTok{1}\NormalTok{], }\StringTok{" ("}\NormalTok{, tb[}\DecValTok{1}\NormalTok{], }\StringTok{" of "}\NormalTok{, }\FunctionTok{nrow}\NormalTok{(d), }\StringTok{")"}\NormalTok{)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+\protect\phantomsection\label{cell-fig-lisa}
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_sf}\NormalTok{(}\AttributeTok{data =}\NormalTok{ units, }\AttributeTok{fill =} \StringTok{"grey70"}\NormalTok{, }\AttributeTok{colour =} \StringTok{"white"}\NormalTok{,}
+          \AttributeTok{linewidth =} \FloatTok{0.05}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_sf}\NormalTok{(}\AttributeTok{data =}\NormalTok{ lisa, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{fill =}\NormalTok{ cluster), }\AttributeTok{colour =} \StringTok{"white"}\NormalTok{,}
+          \AttributeTok{linewidth =} \FloatTok{0.05}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_manual}\NormalTok{(}\AttributeTok{values =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#2166AC"}\NormalTok{, }\StringTok{"\#B2182B"}\NormalTok{, }\StringTok{"\#92C5DE"}\NormalTok{,}
+                               \StringTok{"\#F4A582"}\NormalTok{, }\StringTok{"grey90"}\NormalTok{),}
+                    \AttributeTok{drop =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{name =} \ConstantTok{NULL}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_void}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"bottom"}\NormalTok{, }\AttributeTok{legend.direction =} \StringTok{"vertical"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-lisa-1.pdf}}
+
+}
+
+\caption{\label{fig-lisa}Local Moran's I (LISA) clusters of M4
+residuals, 999 conditional permutations, p \textless{} 0.05,
+5-nearest-neighbour weights. Blue: districts receiving more money than
+predicted, next to others that also do. Red: districts receiving less,
+next to others that also do. Light colours: spatial outliers. Mid-grey:
+no NOAH map.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{hh }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{arrange}\NormalTok{(}\FunctionTok{desc}\NormalTok{(resid)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{transmute}\NormalTok{(}\AttributeTok{District =}\NormalTok{ unit\_name, }\AttributeTok{Region =}\NormalTok{ region,}
+            \StringTok{\textasciigrave{}}\AttributeTok{Money vs. predicted}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{paste0}\NormalTok{(}\StringTok{"+"}\NormalTok{, }\FunctionTok{pct}\NormalTok{(}\FunctionTok{exp}\NormalTok{(resid) }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{)),}
+            \StringTok{\textasciigrave{}}\AttributeTok{Local p}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{fmt}\NormalTok{(p\_lisa, }\DecValTok{3}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{caption =} \StringTok{"Districts in High–High clusters: more flood control money than M4 predicts, surrounded by districts that also receive more"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6133}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0533}}@{}}
+\caption{Districts in High--High clusters: more flood control money than
+M4 predicts, surrounded by districts that also receive
+more}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+District
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Region
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Money vs.~predicted
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Local p
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+District
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Region
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Money vs.~predicted
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Local p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BULACAN (FIFTH LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++298\% & 0.005 \\
+BULACAN (SECOND LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++239\% & 0.002 \\
+BULACAN (FIRST LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++225\% & 0.017 \\
+AGUSAN DEL NORTE (FIRST LEGISLATIVE DISTRICT) & Region XIII (Caraga) &
++185\% & 0.038 \\
+NAVOTAS CITY (LEGISLATIVE DISTRICT) & National Capital Region (NCR) &
++183\% & 0.013 \\
+TARLAC (THIRD LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++138\% & 0.032 \\
+TARLAC (SECOND LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++101\% & 0.042 \\
+BULACAN (FOURTH LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++98\% & 0.001 \\
+CAMIGUIN (LEGISLATIVE DISTRICT) & Region X (Northern Mindanao) & +93\% &
+0.024 \\
+AGUSAN DEL NORTE (SECOND LEGISLATIVE DISTRICT) & Region XIII (Caraga) &
++83\% & 0.017 \\
+ALBAY (FIRST LEGISLATIVE DISTRICT) & Region V (Bicol Region) & +81\% &
+0.037 \\
+MISAMIS ORIENTAL (FIRST LEGISLATIVE DISTRICT) & Region X (Northern
+Mindanao) & +74\% & 0.014 \\
+MALABON CITY (LEGISLATIVE DISTRICT) & National Capital Region (NCR) &
++68\% & 0.012 \\
+SURIGAO DEL SUR (FIRST LEGISLATIVE DISTRICT) & Region XIII (Caraga) &
++55\% & 0.033 \\
+PAMPANGA (FOURTH LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++49\% & 0.006 \\
+VALENZUELA CITY (FIRST LEGISLATIVE DISTRICT); VALENZUELA CITY (SECOND
+LEGISLATIVE DISTRICT) & National Capital Region (NCR) & +34\% & 0.011 \\
+PAMPANGA (FIRST LEGISLATIVE DISTRICT) & Region III (Central Luzon) &
++25\% & 0.049 \\
+CATANDUANES (LEGISLATIVE DISTRICT) & Region V (Bicol Region) & +23\% &
+0.046 \\
+LEYTE (FOURTH LEGISLATIVE DISTRICT) & Region VIII (Eastern Visayas) &
++8\% & 0.049 \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+19 districts form High--High clusters and 12 form Low--Low clusters; 12
+more are spatial outliers. The largest share of High--High districts is
+in Region III (Central Luzon) (8 of 19), and of Low--Low districts in
+Region IV-A (Calabarzon) (8 of 12). These clusters are the places where
+the national pattern of unexplained spending is concentrated, and they
+are where further explanations (river basins shared across district
+lines, hazards that the NOAH maps miss, and political factors) should be
+tested first. Two cautions apply. With 225 local tests at the 5\% level,
+roughly 11 districts could appear significant by chance alone, so
+individual districts should be read as candidates rather than findings.
+And a positive residual means only that a district receives more than
+this model predicts, not that its spending is improper.
+
 \subsubsection{H4: Did the relationship change after
 2023?}\label{h4-did-the-relationship-change-after-2023}
 
@@ -1613,6 +1818,23 @@ All money, 2022--2023 dropped & poverty × formula period & 0.034 & 0.013
 \href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
 Notebook}}
 
+The two results respond differently to these checks. The disappearance
+of the poverty penalty holds when continuation contracts are dropped and
+when the 2022--2023 transition years are excluded, so it is not driven
+by later phases of earlier projects or by the changeover itself. It is,
+however, concentrated in large contracts: among small contracts the
+poverty interaction is close to zero. The post-2023 shift toward poorer
+districts therefore operates mainly through which large projects were
+funded, and those projects are the ones most likely to have been planned
+years earlier. The weaker link to exposure is clearest among small
+contracts, the ones most likely to be decided within their funding year,
+where the exposure interaction is negative and statistically
+significant. The decline in responsiveness to flood exposure is
+therefore unlikely to be an artifact of older project pipelines.
+Continuation contracts are identified from project descriptions (Phase 2
+or later, ``continuation'', ``completion of''), so this count is a lower
+bound.
+
 \subsection{Discussion}\label{discussion}
 
 Three findings stand out:
@@ -1632,6 +1854,23 @@ Three findings stand out:
   The unexplained remainder is spatially clustered, which a spatial lag
   model absorbs but does not explain.
 \end{enumerate}
+
+The LISA clusters show where that remainder sits, and they illustrate
+why it cannot be read directly as misallocation. The strongest
+over-funded cluster covers four Bulacan districts together with
+Pampanga, Tarlac, Navotas and Malabon: the lower Pampanga River basin
+and the Manila Bay coast, where tidal flooding, land subsidence and
+storm surge are severe and only partly captured by 100-year river flood
+maps. The same area is also where investigators have charged officials
+of a Bulacan district engineering office in the ongoing flood control
+cases (\citeproc{ref-pcij_one_year_2026}{Philippine Center for
+Investigative Journalism 2026a}). A second cluster in Agusan del Norte
+and Surigao del Sur lies in the Agusan River basin, one of the country's
+major basins, and Albay and Camiguin face volcanic debris flows that
+river flood maps do not measure. Each cluster therefore has both a
+hazard explanation not yet in the model and, in some cases, documented
+governance problems; separating them requires the basin, hazard and
+political tests set out in the roadmap.
 
 Several limitations apply:
 
@@ -1676,23 +1915,34 @@ years all at once, and no design here isolates a causal effect.
 \subsection{Conclusion}\label{conclusion}
 
 Philippine flood control spending between 2016 and 2025 did not follow
-flood risk in proportion: districts with more people exposed to serious
-flooding received more, but far less than proportionally more, and the
-link weakened in the 2023--2025 formula period even as the poverty
-penalty disappeared. Flood exposure alone explains about 13\% of the
-variation in district spending; adding size and geography raises this to
-about 27\%. The remaining variation is unexplained and spatially
-clustered.
+flood risk in proportion. Districts with more people exposed to serious
+flooding received more money, but far less than proportionally more.
+Flood exposure alone explains about 13\% of the variation in district
+spending; adding size and geography raises this to about 27\%. The
+remaining variation is spatially clustered: districts that receive more
+than their need predicts tend to neighbour one another.
+
+Allocation changed in the 2023--2025 formula period in two ways. The
+penalty against poorer districts disappeared, a shift that survives
+dropping continuation projects and transition years but works mainly
+through large contracts. The link to flood exposure weakened, most
+clearly among small contracts, which are the most likely to be decided
+within their funding year. Because projects are planned years before
+they are funded, these are changes in how appropriations were
+distributed, not judgments of any administration, and none of the
+estimates is causal.
 
 \textbf{Roadmap.} Next steps are (1) adding terrain (slope and
-ruggedness) to separate cost from allocation; (2) a political block
-matched to each funding year's Congress, covering House leadership
-positions, alignment with the President's coalition and political
-dynasties; (3) a typhoon-shock design testing whether spending responds
-to realized disasters; and (4) a close-election regression discontinuity
-following Hartmann and Ravanilla
-(\citeproc{ref-hartmann_nepotism_2026}{2026}) to identify causal
-political effects.
+ruggedness) to separate cost from allocation; (2) a measure of property
+value at risk, the benefit DPWH's own appraisal rules count; (3) a
+political block matched to each funding year's Congress, covering House
+leadership positions, alignment with the President's coalition and
+political dynasties; and (4) designs that support causal claims: a
+typhoon-shock event study testing whether spending responds to realized
+disasters, a close-election regression discontinuity following Hartmann
+and Ravanilla (\citeproc{ref-hartmann_nepotism_2026}{2026}), and, if the
+allocation formula's inputs can be obtained, a comparison of districts
+the formula should have favoured with those it should not.
 
 \subsection*{References}\label{references}
 \addcontentsline{toc}{subsection}{References}
@@ -1729,8 +1979,13 @@ Hartmann, Felix, and Nico Ravanilla. 2026.
 of Nepotism: How Electoral Incentives and Political Connections
 Undermine Public Procurement}.''}
 
+\bibitem[\citeproctext]{ref-pcij_one_year_2026}
+Philippine Center for Investigative Journalism. 2026a.
+{``\href{https://pcij.org/2026/07/26/one-year-after-the-flood-control-speech/}{One
+Year After the Flood Control Speech}.''} July 26, 2026.
+
 \bibitem[\citeproctext]{ref-pcij_dpwh_guide_2026}
-Philippine Center for Investigative Journalism. 2026.
+---------. 2026b.
 {``\href{https://pcij.org/2026/10/06/guide-dpwh-projects/}{Guide to
 {DPWH} Projects}.''} October 6, 2026.
 
