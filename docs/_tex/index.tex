@@ -442,8 +442,9 @@ From the 2023 budget onward, district-level DPWH allocations were
 reportedly set by a ``Baselined-Balanced-Managed'' (BBM) parametric
 formula said to adjust for poverty and disaster vulnerability. The
 2023--2025 period therefore offers a before/after comparison, although
-it coincides with a change of administration and the two cannot be
-separated.
+the formula cannot be separated from other changes in the same years,
+including a change in national leadership and a pipeline of projects
+planned years earlier.
 
 \subsection{Methodology}\label{methodology}
 
@@ -465,6 +466,34 @@ General Appropriations Act. Legislators can add projects at this stage,
 and PCIJ describes some DPWH programs as channels for congressional
 allocations (\citeproc{ref-pcij_dpwh_guide_2026}{Philippine Center for
 Investigative Journalism 2026}).
+
+\textbf{Formal project requirements.} DPWH's own rules set need-based
+criteria for flood control funding. Each project request must include a
+Project Impact Analysis stating the expected reduction in flood-prone
+area, flood damage and inundation period, and the project must be part
+of a flood control master plan or feasibility study for its river basin;
+requests are checked by the Regional Director before endorsement for
+funding (\citeproc{ref-dpwh_do23_2015}{Department of Public Works and
+Highways 2015}). Later guidelines direct project sites toward areas
+protecting densely populated communities, critical infrastructure and
+other assets exposed to flood damage
+(\citeproc{ref-dpwh_do97_2024}{Department of Public Works and Highways
+2024}). DPWH's technical planning guidelines set out the sequence behind
+each project: a river basin master plan identifies works, a feasibility
+study selects and prioritizes them ``based on the urgency to mitigate
+flood damages,'' and an implementation plan schedules them. Each project
+must also pass an economic test, a benefit-cost ratio of at least one
+and an economic internal rate of return of at least 15\%, with benefits
+measured as the reduction in expected flood damage to houses,
+businesses, agriculture and public works
+(\citeproc{ref-dpwh_jica_tsg_2010}{Department of Public Works and
+Highways and Japan International Cooperation Agency 2010}). These rules
+provide the benchmark for this study: if they bind, funding should track
+the number of people exposed to flooding. The appraisal rule points to a
+second notion of need, the value of property at risk, which favors
+denser and wealthier areas; population exposure is used here because it
+is measurable for every district and closer to the guidelines' stated
+priority of protecting populated areas.
 
 \subsubsection{Units and data}\label{units-and-data}
 
@@ -1392,9 +1421,9 @@ P2 & formula\_period:poverty & 0.034 & 0.013 & 0.008 \\
 \NormalTok{  ci }\OtherTok{\textless{}{-}} \FunctionTok{confint}\NormalTok{(m)[}\DecValTok{2}\NormalTok{, ]}
   \FunctionTok{paste0}\NormalTok{(}\FunctionTok{fmt}\NormalTok{(}\FunctionTok{coef}\NormalTok{(m)[}\DecValTok{2}\NormalTok{]), }\StringTok{" ("}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(ci[}\DecValTok{1}\NormalTok{]), }\StringTok{"–"}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(ci[}\DecValTok{2}\NormalTok{]), }\StringTok{")"}\NormalTok{)}
 \NormalTok{\}}
-\FunctionTok{tibble}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Budget period}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\StringTok{"2016 (Aquino budget)"}\NormalTok{,}
-                           \StringTok{"2017–2022 (Duterte budgets)"}\NormalTok{,}
-                           \StringTok{"2023–2025 (Marcos budgets, BBM formula)"}\NormalTok{),}
+\FunctionTok{tibble}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Budget period}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\StringTok{"2016"}\NormalTok{,}
+                           \StringTok{"2017–2022"}\NormalTok{,}
+                           \StringTok{"2023–2025 (formula period)"}\NormalTok{),}
        \StringTok{\textasciigrave{}}\AttributeTok{Proportionality slope (95\% CI)}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\FunctionTok{slope\_p}\NormalTok{(}\DecValTok{2016}\NormalTok{),}
                                             \FunctionTok{slope\_p}\NormalTok{(}\DecValTok{2017}\SpecialCharTok{:}\DecValTok{2022}\NormalTok{),}
                                             \FunctionTok{slope\_p}\NormalTok{(}\DecValTok{2023}\SpecialCharTok{:}\DecValTok{2025}\NormalTok{))) }\SpecialCharTok{|\textgreater{}}
@@ -1402,32 +1431,22 @@ P2 & formula\_period:poverty & 0.034 & 0.013 & 0.008 \\
 \end{Highlighting}
 \end{Shaded}
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5634}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4366}}@{}}
+\begin{longtable}[]{@{}ll@{}}
 \caption{Proportionality slope by budget period (domestic
 money)}\tabularnewline
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Budget period
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Proportionality slope (95\% CI)
-\end{minipage} \\
+Budget period & Proportionality slope (95\% CI) \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Budget period
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Proportionality slope (95\% CI)
-\end{minipage} \\
+Budget period & Proportionality slope (95\% CI) \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-2016 (Aquino budget) & 0.51 (0.35--0.68) \\
-2017--2022 (Duterte budgets) & 0.29 (0.20--0.38) \\
-2023--2025 (Marcos budgets, BBM formula) & 0.22 (0.11--0.33) \\
+2016 & 0.51 (0.35--0.68) \\
+2017--2022 & 0.29 (0.20--0.38) \\
+2023--2025 (formula period) & 0.22 (0.11--0.33) \\
 \end{longtable}
 
 \textsubscript{Source:
@@ -1438,7 +1457,161 @@ The exposure slope is lower in 2023--2025 than in earlier periods, and
 the panel interaction is negative but only marginally significant.
 Poverty behaves differently: before 2023, poorer districts received less
 money for the same exposure, and this penalty disappears in the formula
-period, consistent with the formula's stated poverty adjustment.
+period, consistent with the formula's stated poverty adjustment. Because
+projects are studied and planned well before they are funded, the period
+comparison is best read as a change in how budgets were allocated across
+districts, not in which projects were developed; the 2023--2025 budgets
+partly fund projects prepared before 2023.
+
+\textbf{Does the change survive planning lags?} Large basin works pass
+through master plans, feasibility studies and multi-year implementation
+plans, while small projects often do not need a master plan
+(\citeproc{ref-dpwh_jica_tsg_2010}{Department of Public Works and
+Highways and Japan International Cooperation Agency 2010}). Small
+contracts are therefore more likely to be decided close to their funding
+year. The panel model is re-estimated separately for money in small and
+large contracts (split at the median contract budget), for new starts
+only, dropping contracts whose descriptions mark them as later phases or
+continuations of earlier projects, and for all money with the 2022--2023
+transition years dropped. If the post-2023 change appears among small
+contracts, it is less likely to reflect projects planned under earlier
+budgets.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pts\_df }\OtherTok{\textless{}{-}}\NormalTok{ pts }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{st\_drop\_geometry}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(budget), budget }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{)}
+\NormalTok{cut\_b }\OtherTok{\textless{}{-}} \FunctionTok{median}\NormalTok{(pts\_df}\SpecialCharTok{$}\NormalTok{budget)}
+
+\CommentTok{\# Continuation flags (Phase 2+, continuation, completion of, remaining}
+\CommentTok{\# works), from scripts/prepare\_contract\_info.R}
+\NormalTok{has\_info }\OtherTok{\textless{}{-}} \FunctionTok{file.exists}\NormalTok{(}\StringTok{"data/contracts\_info.rds"}\NormalTok{)}
+\ControlFlowTok{if}\NormalTok{ (has\_info) \{}
+\NormalTok{  pts\_df }\OtherTok{\textless{}{-}}\NormalTok{ pts\_df }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{left\_join}\NormalTok{(}\FunctionTok{readRDS}\NormalTok{(}\StringTok{"data/contracts\_info.rds"}\NormalTok{), }\AttributeTok{by =} \StringTok{"contractId"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{mutate}\NormalTok{(}\AttributeTok{continuation =} \FunctionTok{coalesce}\NormalTok{(continuation, }\ConstantTok{FALSE}\NormalTok{))}
+\NormalTok{  share\_cont }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(pts\_df}\SpecialCharTok{$}\NormalTok{budget[pts\_df}\SpecialCharTok{$}\NormalTok{continuation]) }\SpecialCharTok{/} \FunctionTok{sum}\NormalTok{(pts\_df}\SpecialCharTok{$}\NormalTok{budget)}
+\NormalTok{\}}
+
+\CommentTok{\# Money per district{-}year in small vs large contracts (geolocated only)}
+\NormalTok{by\_size }\OtherTok{\textless{}{-}}\NormalTok{ pts\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{size =} \FunctionTok{if\_else}\NormalTok{(budget }\SpecialCharTok{\textless{}=}\NormalTok{ cut\_b, }\StringTok{"small"}\NormalTok{, }\StringTok{"large"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(unit, year, size) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{s =} \FunctionTok{sum}\NormalTok{(budget), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{pivot\_wider}\NormalTok{(}\AttributeTok{names\_from =}\NormalTok{ size, }\AttributeTok{values\_from =}\NormalTok{ s, }\AttributeTok{values\_fill =} \DecValTok{0}\NormalTok{)}
+
+\ControlFlowTok{if}\NormalTok{ (has\_info) \{}
+\NormalTok{  by\_size }\OtherTok{\textless{}{-}}\NormalTok{ by\_size }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{left\_join}\NormalTok{(pts\_df }\SpecialCharTok{|\textgreater{}} \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\NormalTok{continuation) }\SpecialCharTok{|\textgreater{}}
+                \FunctionTok{group\_by}\NormalTok{(unit, year) }\SpecialCharTok{|\textgreater{}}
+                \FunctionTok{summarise}\NormalTok{(}\AttributeTok{new =} \FunctionTok{sum}\NormalTok{(budget), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{),}
+              \AttributeTok{by =} \FunctionTok{c}\NormalTok{(}\StringTok{"unit"}\NormalTok{, }\StringTok{"year"}\NormalTok{))}
+\NormalTok{\}}
+
+\NormalTok{pn2 }\OtherTok{\textless{}{-}}\NormalTok{ pn }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(by\_size, }\AttributeTok{by =} \FunctionTok{c}\NormalTok{(}\StringTok{"unit"}\NormalTok{, }\StringTok{"year"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\FunctionTok{across}\NormalTok{(}\FunctionTok{c}\NormalTok{(small, large), }\SpecialCharTok{\textasciitilde{}} \FunctionTok{replace\_na}\NormalTok{(.x, }\DecValTok{0}\NormalTok{)),}
+         \AttributeTok{ly\_geo =} \FunctionTok{log1p}\NormalTok{(small }\SpecialCharTok{+}\NormalTok{ large),}
+         \AttributeTok{ly\_small =} \FunctionTok{log1p}\NormalTok{(small),}
+         \AttributeTok{ly\_large =} \FunctionTok{log1p}\NormalTok{(large))}
+\ControlFlowTok{if}\NormalTok{ (has\_info) pn2 }\OtherTok{\textless{}{-}}\NormalTok{ pn2 }\SpecialCharTok{|\textgreater{}} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{ly\_new =} \FunctionTok{log1p}\NormalTok{(}\FunctionTok{replace\_na}\NormalTok{(new, }\DecValTok{0}\NormalTok{)))}
+
+\CommentTok{\# Same specification as the panel model, with both period interactions}
+\NormalTok{fit\_pipe }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(y, d, nm) \{}
+\NormalTok{  m }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(}\FunctionTok{reformulate}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"lexp * formula\_period"}\NormalTok{,}
+                        \StringTok{"poverty * formula\_period"}\NormalTok{,}
+                        \StringTok{"zero\_exposed\_flag"}\NormalTok{, }\StringTok{"factor(year)"}\NormalTok{), y),}
+          \AttributeTok{data =}\NormalTok{ d)}
+\NormalTok{  cl }\OtherTok{\textless{}{-}}\NormalTok{ d}\SpecialCharTok{$}\NormalTok{unit[}\FunctionTok{as.integer}\NormalTok{(}\FunctionTok{rownames}\NormalTok{(}\FunctionTok{model.frame}\NormalTok{(m)))]}
+\NormalTok{  ct }\OtherTok{\textless{}{-}} \FunctionTok{coeftest}\NormalTok{(m, }\AttributeTok{vcov. =} \FunctionTok{vcovCL}\NormalTok{(m, }\AttributeTok{cluster =}\NormalTok{ cl))}
+\NormalTok{  k  }\OtherTok{\textless{}{-}} \FunctionTok{grep}\NormalTok{(}\StringTok{":"}\NormalTok{, }\FunctionTok{rownames}\NormalTok{(ct), }\AttributeTok{value =} \ConstantTok{TRUE}\NormalTok{)}
+  \FunctionTok{tibble}\NormalTok{(}\AttributeTok{Sample =}\NormalTok{ nm,}
+         \AttributeTok{Term =} \FunctionTok{if\_else}\NormalTok{(}\FunctionTok{grepl}\NormalTok{(}\StringTok{"lexp"}\NormalTok{, k), }\StringTok{"exposure × formula period"}\NormalTok{,}
+                        \StringTok{"poverty × formula period"}\NormalTok{),}
+         \AttributeTok{Estimate =} \FunctionTok{fmt}\NormalTok{(ct[k, }\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{), }\AttributeTok{SE =} \FunctionTok{fmt}\NormalTok{(ct[k, }\DecValTok{2}\NormalTok{], }\DecValTok{3}\NormalTok{),}
+         \AttributeTok{p =} \FunctionTok{fmt}\NormalTok{(ct[k, }\DecValTok{4}\NormalTok{], }\DecValTok{3}\NormalTok{))}
+\NormalTok{\}}
+
+\FunctionTok{bind\_rows}\NormalTok{(}
+  \FunctionTok{fit\_pipe}\NormalTok{(}\StringTok{"ly\_geo"}\NormalTok{, pn2, }\StringTok{"All geolocated money"}\NormalTok{),}
+  \FunctionTok{fit\_pipe}\NormalTok{(}\StringTok{"ly\_small"}\NormalTok{, pn2,}
+           \FunctionTok{paste0}\NormalTok{(}\StringTok{"Small contracts (≤ "}\NormalTok{, }\FunctionTok{peso}\NormalTok{(cut\_b), }\StringTok{")"}\NormalTok{)),}
+  \FunctionTok{fit\_pipe}\NormalTok{(}\StringTok{"ly\_large"}\NormalTok{, pn2,}
+           \FunctionTok{paste0}\NormalTok{(}\StringTok{"Large contracts (\textgreater{} "}\NormalTok{, }\FunctionTok{peso}\NormalTok{(cut\_b), }\StringTok{")"}\NormalTok{)),}
+  \ControlFlowTok{if}\NormalTok{ (has\_info) }\FunctionTok{fit\_pipe}\NormalTok{(}\StringTok{"ly\_new"}\NormalTok{, pn2,}
+           \FunctionTok{paste0}\NormalTok{(}\StringTok{"New starts only (continuations, "}\NormalTok{, }\FunctionTok{pct}\NormalTok{(share\_cont),}
+                  \StringTok{" of money, dropped)"}\NormalTok{)),}
+  \FunctionTok{fit\_pipe}\NormalTok{(}\StringTok{"ly"}\NormalTok{, }\FunctionTok{filter}\NormalTok{(pn2, }\SpecialCharTok{!}\NormalTok{year }\SpecialCharTok{\%in\%} \DecValTok{2022}\SpecialCharTok{:}\DecValTok{2023}\NormalTok{),}
+           \StringTok{"All money, 2022–2023 dropped"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{caption =} \StringTok{"Formula{-}period interactions by contract size and without transition years. District × year panel, year fixed effects, SE clustered by district."}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5481}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0865}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0577}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0577}}@{}}
+\caption{Formula-period interactions by contract size and without
+transition years. District × year panel, year fixed effects, SE
+clustered by district.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Sample
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Term
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estimate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Sample
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Term
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estimate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+All geolocated money & exposure × formula period & -0.182 & 0.136 &
+0.180 \\
+All geolocated money & poverty × formula period & 0.045 & 0.020 &
+0.023 \\
+Small contracts (≤ ₱43.3M) & exposure × formula period & -0.295 & 0.134
+& 0.028 \\
+Small contracts (≤ ₱43.3M) & poverty × formula period & 0.001 & 0.031 &
+0.969 \\
+Large contracts (\textgreater{} ₱43.3M) & exposure × formula period &
+-0.376 & 0.227 & 0.098 \\
+Large contracts (\textgreater{} ₱43.3M) & poverty × formula period &
+0.058 & 0.026 & 0.028 \\
+New starts only (continuations, 11.1\% of money, dropped) & exposure ×
+formula period & -0.194 & 0.141 & 0.168 \\
+New starts only (continuations, 11.1\% of money, dropped) & poverty ×
+formula period & 0.047 & 0.020 & 0.019 \\
+All money, 2022--2023 dropped & exposure × formula period & -0.068 &
+0.072 & 0.343 \\
+All money, 2022--2023 dropped & poverty × formula period & 0.034 & 0.013
+& 0.006 \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
 
 \subsection{Discussion}\label{discussion}
 
@@ -1476,11 +1649,29 @@ Several limitations apply:
 \item
   ODA amounts are planned NEP figures spread equally across project
   municipalities.
+\item
+  Funding years do not capture when projects were planned. Flood control
+  projects must come from a river basin master plan or feasibility study
+  (\citeproc{ref-dpwh_do23_2015}{Department of Public Works and Highways
+  2015}), and such studies take time: one recent set of DPWH studies was
+  scheduled to run about a year and a half before projects could be
+  proposed for funding (\citeproc{ref-dpwh_vismin_study_2023}{Department
+  of Public Works and Highways 2023}). Works selected through the
+  feasibility study are then scheduled over an implementation plan that
+  usually runs 5 to 10 years
+  (\citeproc{ref-dpwh_jica_tsg_2010}{Department of Public Works and
+  Highways and Japan International Cooperation Agency 2010}), longer
+  than a single presidential term. A project funded in one budget period
+  may therefore have been identified and studied several years, and
+  possibly one or two administrations, earlier. Differences between
+  periods describe how appropriations were distributed in those years;
+  they cannot be credited to, or blamed on, the administration in office
+  when the money was appropriated.
 \end{enumerate}
 
-Finally, the results are associations: the 2023 comparison coincides
-with a change of administration, and no design here isolates a causal
-effect.
+Finally, the results are associations: the 2023 comparison reflects the
+formula, a change in national leadership and projects planned in earlier
+years all at once, and no design here isolates a causal effect.
 
 \subsection{Conclusion}\label{conclusion}
 
@@ -1511,10 +1702,32 @@ political effects.
 \bibitem[\citeproctext]{ref-ali_dynasties_2016}
 Ali. 2016. {``Do Political Dynasties Hinder Development?''}
 
+\bibitem[\citeproctext]{ref-dpwh_do23_2015}
+Department of Public Works and Highways. 2015. {``Flood Control and
+Drainage/Slope Protection Projects Policies.''} Department Order 23, s.
+2015. Department of Public Works; Highways.
+
+\bibitem[\citeproctext]{ref-dpwh_vismin_study_2023}
+---------. 2023. {``\href{https://dpwh.gov.ph/dpwh/news/29714}{{DPWH}
+Begins Study on 3 New Mega Flood-Control Projects for {VisMin}}.''}
+March 9, 2023.
+
+\bibitem[\citeproctext]{ref-dpwh_do97_2024}
+---------. 2024. {``Guidelines for the Integration of Comprehensive
+Water Management in Flood Control Projects.''} Department Order 97, s.
+2024. Department of Public Works; Highways.
+
+\bibitem[\citeproctext]{ref-dpwh_jica_tsg_2010}
+Department of Public Works and Highways, and Japan International
+Cooperation Agency. 2010. {``Technical Standards and Guidelines for
+Planning of Flood Control Structures.''} Project for the Strengthening
+of Flood Management Function of the DPWH.
+
 \bibitem[\citeproctext]{ref-hartmann_nepotism_2026}
-Hartmann, and Ravanilla. 2026.
+Hartmann, Felix, and Nico Ravanilla. 2026.
 {``\href{https://extranet.sioe.org/uploads/sioe2026/ravanilla-2026-01-08_9956.pdf}{Cycles
-of Nepotism}.''}
+of Nepotism: How Electoral Incentives and Political Connections
+Undermine Public Procurement}.''}
 
 \bibitem[\citeproctext]{ref-pcij_dpwh_guide_2026}
 Philippine Center for Investigative Journalism. 2026.
