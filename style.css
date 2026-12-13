@@ -1,4 +1,16 @@
-@font-face {
-  font-family: "Caslon";
-  src: url("/assets/adobe-caslon-pro-4.otf") format("opentype");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+body {
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, .title, .subtitle {
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+p {
+  text-align: justify;
+  hyphens: auto;
 }

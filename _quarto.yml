@@ -6,17 +6,19 @@ manuscript:
   article: index.qmd
   code-links:
     - repo
-    - text: Use This Template
-      icon: box-arrow-up-right
-      href: https://github.com/new?template_name=ppol6805-project-template&template_owner=jpowerj
-      target: _blank
 
 format:
   html:
     df-print: kable
+    code-fold: show
+    code-summary: "Code"
+    code-tools: true
     css: "./style.css"
-    mainfont: "Caslon, serif"
-  pdf: default
+    mainfont: "Inter, Helvetica Neue, Arial, sans-serif"
+  pdf:
+    include-in-header:
+      text: |
+        \renewcommand{\familydefault}{\sfdefault}
   # docx: default
   # jats: default
 

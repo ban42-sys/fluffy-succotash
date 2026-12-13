@@ -65,6 +65,46 @@
 \fi
 \makeatother
 
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
 
 \usepackage{longtable,booktabs,array}
 \newcounter{none} % for unnumbered tables
@@ -140,6 +180,7 @@
  
 
 
+\renewcommand{\familydefault}{\sfdefault}
 \KOMAoption{captions}{tableheading}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
@@ -190,7 +231,7 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={Coup-Proofing via Capital Relocation},
+  pdftitle={Does Flood Control Money Follow Flood Risk?},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -199,247 +240,1286 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{Coup-Proofing via Capital Relocation}
+\title{Does Flood Control Money Follow Flood Risk?}
 \usepackage{etoolbox}
 \makeatletter
 \providecommand{\subtitle}[1]{% add subtitle to \maketitle
   \apptocmd{\@title}{\par {\large #1 \par}}{}{}
 }
 \makeatother
-\subtitle{PPOL 6805 / DSAN 6750: GIS for Spatial Data Science}
-\author{Jeff Jacobs}
+\subtitle{Spatial Allocation of DPWH Flood Control Spending in the
+Philippines, 2016--2025 · PPOL 6805 / DSAN 6750: GIS for Spatial Data
+Science}
+\author{Bernadine A. Narciso}
 \date{}
 \begin{document}
 \maketitle
 
 
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pk }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"tidyverse"}\NormalTok{, }\StringTok{"sf"}\NormalTok{, }\StringTok{"spdep"}\NormalTok{, }\StringTok{"spatialreg"}\NormalTok{, }\StringTok{"sandwich"}\NormalTok{,}
+        \StringTok{"knitr"}\NormalTok{, }\StringTok{"scales"}\NormalTok{)}
+\NormalTok{miss }\OtherTok{\textless{}{-}}\NormalTok{ pk[}\SpecialCharTok{!}\NormalTok{pk }\SpecialCharTok{\%in\%} \FunctionTok{rownames}\NormalTok{(}\FunctionTok{installed.packages}\NormalTok{())]}
+\ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(miss)) }\FunctionTok{install.packages}\NormalTok{(miss)}
+\FunctionTok{library}\NormalTok{(tidyverse) }\SpecialCharTok{|\textgreater{}} \FunctionTok{suppressPackageStartupMessages}\NormalTok{()}
+\FunctionTok{library}\NormalTok{(sf) }\SpecialCharTok{|\textgreater{}} \FunctionTok{suppressPackageStartupMessages}\NormalTok{()}
+\FunctionTok{library}\NormalTok{(spdep) }\SpecialCharTok{|\textgreater{}} \FunctionTok{suppressPackageStartupMessages}\NormalTok{()}
+\FunctionTok{library}\NormalTok{(spatialreg) }\SpecialCharTok{|\textgreater{}} \FunctionTok{suppressPackageStartupMessages}\NormalTok{()}
+\FunctionTok{library}\NormalTok{(sandwich); }\FunctionTok{library}\NormalTok{(knitr); }\FunctionTok{library}\NormalTok{(scales)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+Attaching package: 'scales'
+\end{verbatim}
+
+\begin{verbatim}
+The following object is masked from 'package:purrr':
+
+    discard
+\end{verbatim}
+
+\begin{verbatim}
+The following object is masked from 'package:readr':
+
+    col_factor
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Coefficient table with a supplied (robust or clustered) covariance}
+\CommentTok{\# matrix; same layout as lmtest::coeftest, without needing lmtest}
+\NormalTok{coeftest }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(m, vcov.) \{}
+\NormalTok{  b  }\OtherTok{\textless{}{-}} \FunctionTok{coef}\NormalTok{(m)[}\FunctionTok{rownames}\NormalTok{(vcov.)]}
+\NormalTok{  se }\OtherTok{\textless{}{-}} \FunctionTok{sqrt}\NormalTok{(}\FunctionTok{diag}\NormalTok{(vcov.))}
+\NormalTok{  tv }\OtherTok{\textless{}{-}}\NormalTok{ b }\SpecialCharTok{/}\NormalTok{ se}
+\NormalTok{  pv }\OtherTok{\textless{}{-}} \DecValTok{2} \SpecialCharTok{*} \FunctionTok{pt}\NormalTok{(}\SpecialCharTok{{-}}\FunctionTok{abs}\NormalTok{(tv), }\AttributeTok{df =} \FunctionTok{df.residual}\NormalTok{(m))}
+  \FunctionTok{cbind}\NormalTok{(}\AttributeTok{Estimate =}\NormalTok{ b, }\StringTok{\textasciigrave{}}\AttributeTok{Std. Error}\StringTok{\textasciigrave{}} \OtherTok{=}\NormalTok{ se, }\StringTok{\textasciigrave{}}\AttributeTok{t value}\StringTok{\textasciigrave{}} \OtherTok{=}\NormalTok{ tv,}
+        \StringTok{\textasciigrave{}}\AttributeTok{Pr(\textgreater{}|t|)}\StringTok{\textasciigrave{}} \OtherTok{=}\NormalTok{ pv)}
+\NormalTok{\}}
+\FunctionTok{sf\_use\_s2}\NormalTok{(}\ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Spherical geometry (s2) switched off
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{6805}\NormalTok{)}
+\NormalTok{cb\_palette }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"\#E69F00"}\NormalTok{, }\StringTok{"\#56B4E9"}\NormalTok{, }\StringTok{"\#009E73"}\NormalTok{, }\StringTok{"\#F0E442"}\NormalTok{,}
+                \StringTok{"\#0072B2"}\NormalTok{, }\StringTok{"\#D55E00"}\NormalTok{, }\StringTok{"\#CC79A7"}\NormalTok{)}
+\FunctionTok{theme\_set}\NormalTok{(}\FunctionTok{theme\_minimal}\NormalTok{(}\AttributeTok{base\_size =} \DecValTok{11}\NormalTok{))}
+
+\NormalTok{fmt  }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x, }\AttributeTok{d =} \DecValTok{2}\NormalTok{) }\FunctionTok{formatC}\NormalTok{(x, }\AttributeTok{format =} \StringTok{"f"}\NormalTok{, }\AttributeTok{digits =}\NormalTok{ d,}
+                                   \AttributeTok{big.mark =} \StringTok{","}\NormalTok{)}
+\NormalTok{pct  }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x, }\AttributeTok{d =} \DecValTok{1}\NormalTok{) }\FunctionTok{paste0}\NormalTok{(}\FunctionTok{formatC}\NormalTok{(}\DecValTok{100} \SpecialCharTok{*}\NormalTok{ x, }\AttributeTok{format =} \StringTok{"f"}\NormalTok{,}
+                                          \AttributeTok{digits =}\NormalTok{ d), }\StringTok{"\%"}\NormalTok{)}
+\NormalTok{peso }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{ifelse}\NormalTok{(}\FunctionTok{abs}\NormalTok{(x) }\SpecialCharTok{\textgreater{}=} \FloatTok{1e9}\NormalTok{,}
+                           \FunctionTok{paste0}\NormalTok{(}\StringTok{"₱"}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(x }\SpecialCharTok{/} \FloatTok{1e9}\NormalTok{, }\DecValTok{1}\NormalTok{), }\StringTok{"B"}\NormalTok{),}
+                           \FunctionTok{paste0}\NormalTok{(}\StringTok{"₱"}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(x }\SpecialCharTok{/} \FloatTok{1e6}\NormalTok{, }\DecValTok{1}\NormalTok{), }\StringTok{"M"}\NormalTok{))}
+\NormalTok{pval }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(p) }\FunctionTok{ifelse}\NormalTok{(p }\SpecialCharTok{\textless{}} \FloatTok{0.001}\NormalTok{, }\StringTok{"\textless{} 0.001"}\NormalTok{,}
+                           \FunctionTok{paste0}\NormalTok{(}\StringTok{"= "}\NormalTok{, }\FunctionTok{formatC}\NormalTok{(p, }\AttributeTok{format =} \StringTok{"f"}\NormalTok{,}
+                                                \AttributeTok{digits =} \DecValTok{3}\NormalTok{)))}
+\end{Highlighting}
+\end{Shaded}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{panel }\OtherTok{\textless{}{-}} \FunctionTok{readRDS}\NormalTok{(}\StringTok{"data/flood\_panel.rds"}\NormalTok{)}
+\NormalTok{units }\OtherTok{\textless{}{-}} \FunctionTok{readRDS}\NormalTok{(}\StringTok{"data/units\_sf.rds"}\NormalTok{)}
+\NormalTok{pts   }\OtherTok{\textless{}{-}} \FunctionTok{readRDS}\NormalTok{(}\StringTok{"data/contracts\_pts.rds"}\NormalTok{)}
+\NormalTok{mc    }\OtherTok{\textless{}{-}} \FunctionTok{readRDS}\NormalTok{(}\StringTok{"data/mc\_hazard.rds"}\NormalTok{)}
+
+\NormalTok{isl }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(r) }\FunctionTok{case\_when}\NormalTok{(}
+  \FunctionTok{grepl}\NormalTok{(}\StringTok{"NCR"}\NormalTok{, r) }\SpecialCharTok{\textasciitilde{}} \StringTok{"NCR"}\NormalTok{,}
+  \FunctionTok{grepl}\NormalTok{(}\StringTok{"Region (VI|VII|VIII)}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{b|Negros"}\NormalTok{, r) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Visayas"}\NormalTok{,}
+  \FunctionTok{grepl}\NormalTok{(}\StringTok{"Region (IX|X|XI|XII|XIII)}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{b|Bangsamoro|BARMM"}\NormalTok{, r) }\SpecialCharTok{\textasciitilde{}}
+    \StringTok{"Mindanao"}\NormalTok{,}
+  \ConstantTok{TRUE} \SpecialCharTok{\textasciitilde{}} \StringTok{"Luzon"}\NormalTok{)}
+
+\CommentTok{\# District totals, 2016{-}2025}
+\NormalTok{cs\_all }\OtherTok{\textless{}{-}}\NormalTok{ panel }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(unit) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarise}\NormalTok{(}
+    \AttributeTok{spend =} \FunctionTok{sum}\NormalTok{(spend\_all),}
+    \AttributeTok{spend\_geo =} \FunctionTok{sum}\NormalTok{(spend\_all }\SpecialCharTok{{-}}\NormalTok{ spend\_imputed),}
+    \AttributeTok{spend\_oda =} \FunctionTok{sum}\NormalTok{(spend\_with\_oda),}
+    \AttributeTok{oda\_any =} \FunctionTok{as.integer}\NormalTok{(}\FunctionTok{sum}\NormalTok{(oda\_amt, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{),}
+    \FunctionTok{across}\NormalTok{(}\FunctionTok{c}\NormalTok{(unit\_name, region, pop, pop\_exposed, share\_exposed,}
+\NormalTok{             exp\_high, exp\_med, exp\_low, poverty\_avg, area\_km2,}
+\NormalTok{             dist\_manila\_km, zero\_exposed\_flag, noah\_missing),}
+\NormalTok{           first),}
+    \AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{)}
+
+\NormalTok{cs }\OtherTok{\textless{}{-}}\NormalTok{ cs\_all }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(noah\_missing }\SpecialCharTok{==} \DecValTok{0}\NormalTok{, spend }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{ls =} \FunctionTok{log}\NormalTok{(spend), }\AttributeTok{ls\_geo =} \FunctionTok{log}\NormalTok{(}\FunctionTok{pmax}\NormalTok{(spend\_geo, }\DecValTok{1}\NormalTok{)),}
+         \AttributeTok{ls\_oda =} \FunctionTok{log}\NormalTok{(spend\_oda),}
+         \AttributeTok{lexp =} \FunctionTok{log1p}\NormalTok{(pop\_exposed), }\AttributeTok{lhigh =} \FunctionTok{log1p}\NormalTok{(exp\_high),}
+         \AttributeTok{lmed =} \FunctionTok{log1p}\NormalTok{(exp\_med), }\AttributeTok{llow =} \FunctionTok{log1p}\NormalTok{(exp\_low),}
+         \AttributeTok{lpop =} \FunctionTok{log}\NormalTok{(pop), }\AttributeTok{larea =} \FunctionTok{log}\NormalTok{(area\_km2),}
+         \AttributeTok{ldist =} \FunctionTok{log1p}\NormalTok{(dist\_manila\_km),}
+         \AttributeTok{island =} \FunctionTok{factor}\NormalTok{(}\FunctionTok{isl}\NormalTok{(region),}
+                         \AttributeTok{levels =} \FunctionTok{c}\NormalTok{(}\StringTok{"Luzon"}\NormalTok{, }\StringTok{"NCR"}\NormalTok{, }\StringTok{"Visayas"}\NormalTok{,}
+                                    \StringTok{"Mindanao"}\NormalTok{)),}
+         \AttributeTok{barmm =} \FunctionTok{as.integer}\NormalTok{(}\FunctionTok{grepl}\NormalTok{(}\StringTok{"Bangsamoro|BARMM"}\NormalTok{, region)))}
+
+\NormalTok{S }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(cs}\SpecialCharTok{$}\NormalTok{spend); E }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(cs}\SpecialCharTok{$}\NormalTok{pop\_exposed)}
+\NormalTok{cs }\OtherTok{\textless{}{-}}\NormalTok{ cs }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{fair =} \FunctionTok{ifelse}\NormalTok{(pop\_exposed }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{,}
+\NormalTok{                       (spend }\SpecialCharTok{/}\NormalTok{ S) }\SpecialCharTok{/}\NormalTok{ (pop\_exposed }\SpecialCharTok{/}\NormalTok{ E), }\ConstantTok{NA}\NormalTok{),}
+         \AttributeTok{spe =} \FunctionTok{ifelse}\NormalTok{(pop\_exposed }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{, spend }\SpecialCharTok{/}\NormalTok{ pop\_exposed, }\ConstantTok{NA}\NormalTok{))}
+
+\NormalTok{cs\_sf }\OtherTok{\textless{}{-}}\NormalTok{ units }\SpecialCharTok{|\textgreater{}} \FunctionTok{inner\_join}\NormalTok{(cs, }\AttributeTok{by =} \StringTok{"unit"}\NormalTok{)}
+\NormalTok{map\_sf }\OtherTok{\textless{}{-}}\NormalTok{ units }\SpecialCharTok{|\textgreater{}} \FunctionTok{left\_join}\NormalTok{(cs\_all, }\AttributeTok{by =} \StringTok{"unit"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(cs }\SpecialCharTok{|\textgreater{}} \FunctionTok{select}\NormalTok{(unit, fair), }\AttributeTok{by =} \StringTok{"unit"}\NormalTok{)}
+
+\CommentTok{\# Spatial weights: 5 nearest neighbours (works for island districts)}
+\NormalTok{cent }\OtherTok{\textless{}{-}} \FunctionTok{st\_coordinates}\NormalTok{(}\FunctionTok{st\_centroid}\NormalTok{(}\FunctionTok{st\_transform}\NormalTok{(}
+  \FunctionTok{st\_geometry}\NormalTok{(cs\_sf), }\DecValTok{32651}\NormalTok{)))}
+\NormalTok{lw }\OtherTok{\textless{}{-}} \FunctionTok{nb2listw}\NormalTok{(}\FunctionTok{make.sym.nb}\NormalTok{(}\FunctionTok{knn2nb}\NormalTok{(}\FunctionTok{knearneigh}\NormalTok{(cent, }\AttributeTok{k =} \DecValTok{5}\NormalTok{))),}
+               \AttributeTok{style =} \StringTok{"W"}\NormalTok{)}
+\NormalTok{cs\_df }\OtherTok{\textless{}{-}} \FunctionTok{st\_drop\_geometry}\NormalTok{(cs\_sf)}
+\end{Highlighting}
+\end{Shaded}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
 \subsection{Introduction}\label{introduction}
 
-Several previous studies have found robust relationships between spatial
-properties of a country's \textbf{capital city} and that country's
-propensity for \textbf{conflict} and \textbf{misgovernance}.
+Floods are the Philippines' most frequent and costly hazard, and flood
+control is among the largest items in the national infrastructure
+budget. Between 2016 and 2025 the Department of Public Works and
+Highways (DPWH) committed ₱1,742.3B across 35,695 flood control
+contracts, with annual commitments rising sharply after 2022.
 
-Perceptions of this linkage also have an effect on ``coup-proofing''
-decisions made by national governments. A recent BBC interview with
-Equatorial Guinea's President Teodoro Obiang, for example, highlighted
-this as a factor behind his decision to relocate the capital city:
+A basic question underlies the public debate over this spending:
+\textbf{does flood control money go where flood risk is?} If allocation
+followed need, districts with more people exposed to serious flooding
+would receive proportionally more money. This paper tests that
+proposition for all congressional districts and asks what explains the
+departures from it.
 
-\begin{quote}
-It's the remoteness of Oyala that makes it so appealing to President
-Obiang. In a rare interview he described how rebels had recently plotted
-a seaborne assault on his palace in the current capital, Malabo. `We
-need a secure place for my government and for future governments. That's
-why we have created Oyala, to guarantee the government of Equatorial
-Guinea.' (\citeproc{ref-sackur_equatorial_2012}{Sackur 2012})
-\end{quote}
+The analysis combines (i) the location and value of 35,695 DPWH flood
+control contracts, (ii) Project NOAH 100-year flood hazard maps overlaid
+on WorldPop gridded population, (iii) PSA poverty estimates, and (iv)
+foreign-assisted (ODA) flood projects from the National Expenditure
+Program. It tests a \textbf{first-order} hypothesis (are contracts
+concentrated in flood-hazard zones more than a population-based null
+would predict?) and a \textbf{second-order} one (is the unexplained part
+of district spending spatially clustered?), both against 999 Monte Carlo
+simulations under the null.
 
-This case is far from exceptional, as an even more recent
-\emph{Washington Post} article points out with respect to Myanmar's
-decision to move its capital from Yangon to Naypyidaw:
+\subsection{Related Work}\label{related-work}
 
-\begin{quote}
-Analysts have described the decision as motivated by a desire to secure
-the military's seat of power from any threat of protests or invasions.
-(\citeproc{ref-berger_myanmars_2021}{Berger 2021})
-\end{quote}
+This project builds on two studies. Hartmann and Ravanilla
+(\citeproc{ref-hartmann_nepotism_2026}{2026}) use DPWH contracts from
+2004--2019 and a close-election regression discontinuity to show that
+firms connected to re-elected representatives receive larger contracts,
+with the largest effects in flood control and in pre-election years. Ali
+(\citeproc{ref-ali_dynasties_2016}{2016}) examines whether dynastic
+legislators in Pakistan spend less on local development after the 2010
+floods, using a binary indicator of whether a constituency was flooded.
 
-Most of these studies, however, are based on observations of
-\textbf{conflict events}. In this study, we study the more fundamental
-variable of a capital's distance from the \textbf{population centroid}
-of the country.
+Neither study measures \textbf{need} continuously: the first has no need
+benchmark, and the second treats flooding as a yes/no event. This paper
+instead measures need as the number of people exposed to medium- and
+high-hazard flooding in each district, which allows a direct test of
+whether spending is \emph{proportional} to need, and of which kinds of
+exposure it responds to.
 
-\subsection{Literature Review}\label{literature-review}
-
-Campante, Do, and Guimaraes (\citeproc{ref-campante_capital_2019}{2019})
-analyzes the relationship between the location of a \textbf{capital
-city} and the degree of conflict and misgovernance in a given country.
-Their two key findings are that:
-
-\begin{quote}
-Conflict is more likely to emerge (and dislodge incumbents) closer to
-the capital
-\end{quote}
-
-and
-
-\begin{quote}
-Isolated capitals are associated with misgovernance.
-\end{quote}
-
-This first finding is illustrated in Figure~\ref{fig-conflict-dist}
-
-\begin{figure}
-
-\centering{
-
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/mediabag/images/conflict_dist.pdf}}
-
-}
-
-\caption{\label{fig-conflict-dist}}
-
-\end{figure}%
+From the 2023 budget onward, district-level DPWH allocations were
+reportedly set by a ``Baselined-Balanced-Managed'' (BBM) parametric
+formula said to adjust for poverty and disaster vulnerability. The
+2023--2025 period therefore offers a before/after comparison, although
+it coincides with a change of administration and the two cannot be
+separated.
 
 \subsection{Methodology}\label{methodology}
 
-The \textbf{population centroids} we use herein might require some
-explanation, since the term ``centroid'' can be ambiguous.
+\subsubsection{How DPWH projects are planned and
+funded}\label{how-dpwh-projects-are-planned-and-funded}
 
-Here, the population centroids are drawn from Hall et al.
-(\citeproc{ref-hall_population_2019}{2019})
+\textbf{Identification and planning.} About 200 District Engineering
+Offices (DEOs) serve the country's 254 legislative districts; most are
+tied to a single congressional district, while some cover several. DEOs
+prepare engineering plans and cost estimates for projects in their
+jurisdiction and, once projects are funded, award them through public
+bidding (\citeproc{ref-pcij_dpwh_guide_2026}{Philippine Center for
+Investigative Journalism 2026}).
 
-\subsection{Exploratory Data Analysis
-(EDA)}\label{exploratory-data-analysis-eda}
+\textbf{Budget approval.} Projects proceed only if funded in the
+national budget: the Department of Budget and Management prepares the
+National Expenditure Program, which Congress amends and enacts as the
+General Appropriations Act. Legislators can add projects at this stage,
+and PCIJ describes some DPWH programs as channels for congressional
+allocations (\citeproc{ref-pcij_dpwh_guide_2026}{Philippine Center for
+Investigative Journalism 2026}).
 
-Here we plot the base GIS objects we're analyzing: the location of each
-\textbf{capital city} (in purple) and each \textbf{population centroid}
-(in yellow).
+\subsubsection{Units and data}\label{units-and-data}
 
-\textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
-Notebook}}
+The unit of analysis is the \textbf{congressional district}, which
+corresponds closely to the DEO jurisdictions that plan and implement
+DPWH projects and to the legislators who can shape which projects are
+funded. Cities spanning several districts are kept whole and
+Taguig--Pateros is combined, giving 230 units. Five districts without a
+NOAH 100-year map (Guimaras, Siquijor, Sulu 1st and 2nd, Tawi-Tawi) are
+excluded from need statistics, leaving 225 districts.
 
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/load-eda-1.pdf}}
-
-\textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
-Notebook}}
-
-We then construct an \textbf{area-normalized} measure of
-capital-centroid distance \(\text{dist}^{\textsf{AN}}\), using the
-formula
-
-\[
-\text{dist}^{\textsf{AN}}_i = \text{dist}_i / \sqrt{\text{area}_i}.
-\]
-
-A plot of this measure by country looks as follows:
-
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/plot-area-1.pdf}}
-
-\textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
-Notebook}}
-
-\subsection{Hypothesis Testing
-(Regression)}\label{hypothesis-testing-regression}
-
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1126}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0315}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0405}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0225}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0766}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0405}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0811}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0631}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0360}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0586}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0541}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1396}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1216}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1216}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\caption{Data sources}\label{tbl-data}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-geounit
+Component
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-iso\_a3
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-OBJECTID
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-ID\_0
+Source
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NAME\_ENGLI
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-OUT\_FLAG
+Treatment
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Component
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NAME
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-dist
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-area
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-scaled\_dist
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-total\_score
+Source
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-geometry
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-centroid
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-capital
+Treatment
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Tanzania & TZA & 227 & 227 & Tanzania & 0 & Dar es Salaam & 324758.1
-{[}m{]} & 885800 & 345.0580 {[}m{]} & 0.007 & MULTIPOLYGON (((33.90371
--0\ldots{} & POINT (36.5813 -5.612844) & POINT (39.2664 -6.798067) \\
-Canada & CAN & 42 & 42 & Canada & 0 & Ottawa & 1410811.7 {[}m{]} &
-8788700 & 475.8902 {[}m{]} & 0.001 & MULTIPOLYGON (((-122.84 49,\ldots{}
-& POINT (-92.673 51.33108) & POINT (-75.70196 45.41864) \\
-United States of America & USA & 244 & 244 & United States & 0 &
-Washington, D.C. & 1227411.4 {[}m{]} & 9147420 & 405.8269 {[}m{]} &
-0.022 & MULTIPOLYGON (((-122.84 49,\ldots{} & POINT (-91.24719 39.43566)
-& POINT (-77.01136 38.9015) \\
-Kazakhstan & KAZ & 117 & 117 & Kazakhstan & 0 & Nur-Sultan & 227074.6
-{[}m{]} & 2699700 & 138.2009 {[}m{]} & 0.010 & MULTIPOLYGON (((87.35997
-49\ldots{} & POINT (69.7252 49.45229) & POINT (71.42777 51.18113) \\
-Uzbekistan & UZB & 246 & 246 & Uzbekistan & 0 & Tashkent & 168011.1
-{[}m{]} & 440653 & 253.0985 {[}m{]} & 0.005 & MULTIPOLYGON (((55.96819
-41\ldots{} & POINT (67.77264 40.30358) & POINT (69.26882 41.30383) \\
-Papua New Guinea & PNG & 175 & 175 & Papua New Guinea & 0 & Port Moresby
-& 289887.1 {[}m{]} & 452860 & 430.7714 {[}m{]} & 0.025 & MULTIPOLYGON
-(((141.0002 -2\ldots{} & POINT (146.2921 -7.014699) & POINT (147.1925
--9.464708) \\
+Flood control money & DPWH Transparency Portal, all statuses, funding
+years 2016--2025 & Contract budgets placed in districts by coordinates;
+\textasciitilde9\% without coordinates spread by district engineering
+office \\
+Flood exposure & NOAH 100-year flood hazard × WorldPop 2020, scaled to
+2020 census & People in medium or high hazard zones (depth
+\textgreater{} \textasciitilde0.5 m); high, medium and low also kept
+separately \\
+Poverty & PSA small-area estimates; PSA Table 2a for highly urbanized
+cities & 2018, 2021, 2023; population-weighted within districts \\
+ODA flood projects & National Expenditure Program, 2016--2025 & Loan
+plus counterpart; spread equally across each project's municipalities \\
+Geography & District boundaries & Population, area, distance to Manila,
+island group, BARMM \\
 \end{longtable}
+
+\subsubsection{Hypotheses}\label{hypotheses}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{H1 (first-order intensity).} Contracts fall in
+  medium/high-hazard zones more often than they would if they were
+  simply placed where people live.
+\item
+  \textbf{H2 (proportionality).} District spending rises one-for-one
+  with exposed population (elasticity = 1).
+\item
+  \textbf{H3 (second-order dependence).} Spending not explained by need
+  and geography is spatially clustered.
+\item
+  \textbf{H4 (change after 2023).} The exposure and poverty slopes
+  changed in the 2023--2025 formula period.
+\end{itemize}
+
+\subsubsection{Spatial methods}\label{spatial-methods}
+
+All processing is done in R. Vector data are handled with \textbf{sf},
+rasters with \textbf{terra}, spatial weights and autocorrelation tests
+with \textbf{spdep}, and spatial regression with \textbf{spatialreg}.
+The raster overlay and Monte Carlo simulation run once in
+\texttt{scripts/prepare\_manuscript\_data.R}; everything else runs
+inside this document.
+
+\textbf{1. Raster--vector overlay (exposure).} The NOAH 100-year hazard
+raster is resampled to the WorldPop 2020 grid (about 100 m). Hazard
+classes 2 and 3 (medium and high) are coded 1, and every other cell is
+coded 0. People exposed in district \(d\) are the sum of population in
+hazard cells:
+
+\[E_d = \sum_{c \in d} \text{pop}_c \cdot \mathbf{1}[\text{hazard}_c \ge 2]\]
+
+\textbf{2. Point-in-raster test with a Monte Carlo null (H1, first-order
+intensity).} Each geolocated contract is assigned the hazard value of
+the cell it falls in (\texttt{terra::extract}), giving the observed
+share of contracts, and of pesos, in medium/high-hazard cells. Two null
+patterns with the same number of points are simulated 999 times on a 1
+km grid: (a) \textbf{population-weighted}, where points fall where
+people live, and (b) \textbf{uniform over land}. If contracts follow
+population but ignore hazard, the observed share should look like a
+typical draw from null (a). The one-sided Monte Carlo p-value is
+
+\[p = \frac{1 + \#\{s_{\text{sim}} \ge s_{\text{obs}}\}}{999 + 1}\]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# From scripts/prepare\_manuscript\_data.R (not re{-}run here)}
+\NormalTok{sim\_share }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(n, w\_budget, type) \{}
+  \ControlFlowTok{if}\NormalTok{ (type }\SpecialCharTok{==} \StringTok{"pop"}\NormalTok{) \{                       }\CommentTok{\# null (a): follow people}
+\NormalTok{    idx }\OtherTok{\textless{}{-}} \FunctionTok{sample.int}\NormalTok{(}\FunctionTok{nrow}\NormalTok{(d), n, }\AttributeTok{replace =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{prob =}\NormalTok{ d}\SpecialCharTok{$}\NormalTok{pop)}
+\NormalTok{    z }\OtherTok{\textless{}{-}} \FunctionTok{rbinom}\NormalTok{(n, }\DecValTok{1}\NormalTok{, d}\SpecialCharTok{$}\NormalTok{fpop[idx])           }\CommentTok{\# share of cell\textquotesingle{}s people in hazard}
+\NormalTok{  \} }\ControlFlowTok{else}\NormalTok{ \{                                   }\CommentTok{\# null (b): uniform over land}
+\NormalTok{    idx }\OtherTok{\textless{}{-}} \FunctionTok{sample.int}\NormalTok{(}\FunctionTok{nrow}\NormalTok{(d), n, }\AttributeTok{replace =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{    z }\OtherTok{\textless{}{-}} \FunctionTok{rbinom}\NormalTok{(n, }\DecValTok{1}\NormalTok{, d}\SpecialCharTok{$}\NormalTok{harea[idx])          }\CommentTok{\# share of cell\textquotesingle{}s area in hazard}
+\NormalTok{  \}}
+\NormalTok{  b }\OtherTok{\textless{}{-}} \FunctionTok{sample}\NormalTok{(w\_budget)                      }\CommentTok{\# reshuffle contract sizes}
+  \FunctionTok{c}\NormalTok{(}\AttributeTok{count =} \FunctionTok{mean}\NormalTok{(z), }\AttributeTok{pesos =} \FunctionTok{sum}\NormalTok{(b }\SpecialCharTok{*}\NormalTok{ z) }\SpecialCharTok{/} \FunctionTok{sum}\NormalTok{(b))}
+\NormalTok{\}}
+\NormalTok{sims }\OtherTok{\textless{}{-}} \FunctionTok{t}\NormalTok{(}\FunctionTok{replicate}\NormalTok{(}\DecValTok{999}\NormalTok{, }\FunctionTok{sim\_share}\NormalTok{(n, b, }\StringTok{"pop"}\NormalTok{)))}
+\end{Highlighting}
+\end{Shaded}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+\textbf{3. Proportionality regression (H2).} District totals for
+2016--2025 are regressed on exposure in logs:
+
+\[\log S_d = \alpha + \beta \log(1 + E_d) + X_d'\gamma + \varepsilon_d\]
+
+\(\beta\) is an elasticity: \(\beta = 1\) means a district with 10\%
+more exposed people receives 10\% more money. The test is
+\(H_0: \beta = 1\). Staged models add exposure by severity and poverty
+(M2), then population, area, distance to Manila, island group and BARMM
+(M3), then ODA presence (M4). Standard errors are
+heteroskedasticity-robust (HC1, \texttt{sandwich::vcovHC}).
+
+\textbf{4. Spatial weights and Moran's I (H3, second-order dependence).}
+Neighbours are each district's five nearest districts by centroid
+distance (\texttt{knearneigh}, \texttt{knn2nb}). The neighbour relation
+is made symmetric and row-standardized (\texttt{nb2listw}). Using \(k\)
+nearest neighbours rather than shared borders gives every island
+district neighbours. Moran's I of the regression residuals \(e\) is
+
+\[I = \frac{n}{\sum_i \sum_j w_{ij}} \cdot \frac{\sum_i \sum_j w_{ij}\, e_i e_j}{\sum_i e_i^2}\]
+
+Its significance comes from 999 random permutations of residuals across
+districts (\texttt{spdep::moran.mc}), rather than from a normal
+approximation.
+
+\textbf{5. Spatial lag model (H3).} If residuals cluster, M4 is refitted
+with a spatially lagged outcome (\texttt{spatialreg::lagsarlm}):
+
+\[y = \rho W y + X\beta + \varepsilon\]
+
+Here \(\rho\) measures how much a district's spending moves with its
+neighbours'. Because a change in one district feeds through to its
+neighbours, coefficients are reported as direct, indirect (spillover)
+and total \textbf{impacts} (\texttt{spatialreg::impacts}).
+
+\textbf{6. Panel with period interactions (H4).} On the district × year
+panel,
+
+\[\log(1 + S_{dt}) = \beta_1 \log(1 + E_d) + \beta_2 \left[\log(1 + E_d) \times \text{Formula}_t\right] + \delta\, \text{Poverty}_{dt} + \lambda_t + \varepsilon_{dt}\]
+
+\(\lambda_t\) are year fixed effects, and Formula\(_t\) = 1 for the
+2023--2025 budgets. \(\beta_2\) measures whether the exposure slope
+changed. Standard errors are clustered by district
+(\texttt{sandwich::vcovCL}).
+
+\subsection{Exploratory Data Analysis
+(EDA)}\label{exploratory-data-analysis-eda}
+
+The first map shows where flood need is. For each district, it plots the
+share of residents living in medium- or high-hazard 100-year flood
+zones, the exposure measure from step 1 of the methods.
+
+\protect\phantomsection\label{cell-fig-exposure}
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(map\_sf) }\SpecialCharTok{+}
+  \FunctionTok{geom\_sf}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{fill =}\NormalTok{ share\_exposed), }\AttributeTok{colour =} \StringTok{"white"}\NormalTok{,}
+          \AttributeTok{linewidth =} \FloatTok{0.05}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_viridis\_c}\NormalTok{(}\AttributeTok{option =} \StringTok{"C"}\NormalTok{, }\AttributeTok{labels =}\NormalTok{ percent,}
+                       \AttributeTok{na.value =} \StringTok{"grey80"}\NormalTok{, }\AttributeTok{name =} \StringTok{"Exposed"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_void}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-exposure-1.pdf}}
+
 }
 
+\caption{\label{fig-exposure}Share of district population living in
+medium- or high-hazard 100-year flood zones (NOAH). Grey: no NOAH map.}
+
+\end{figure}%
+
 \textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
 Notebook}}
 
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/unnamed-chunk-5-1.pdf}}
+Next, money is compared with need. A district's \textbf{fair-share
+ratio} is its share of national flood control money divided by its share
+of nationally exposed people. A ratio of 1 means money matches need,
+below 1 means the district receives less than its exposure suggests, and
+above 1 means more.
+
+\protect\phantomsection\label{cell-fig-fairshare}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{map\_sf }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{lf =} \FunctionTok{pmax}\NormalTok{(}\FunctionTok{pmin}\NormalTok{(}\FunctionTok{log2}\NormalTok{(fair), }\DecValTok{2}\NormalTok{), }\SpecialCharTok{{-}}\DecValTok{2}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_sf}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{fill =}\NormalTok{ lf), }\AttributeTok{colour =} \StringTok{"white"}\NormalTok{, }\AttributeTok{linewidth =} \FloatTok{0.05}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_gradient2}\NormalTok{(}\AttributeTok{low =} \StringTok{"\#B2182B"}\NormalTok{, }\AttributeTok{mid =} \StringTok{"grey95"}\NormalTok{,}
+                       \AttributeTok{high =} \StringTok{"\#2166AC"}\NormalTok{, }\AttributeTok{na.value =} \StringTok{"grey80"}\NormalTok{,}
+                       \AttributeTok{breaks =} \SpecialCharTok{{-}}\DecValTok{2}\SpecialCharTok{:}\DecValTok{2}\NormalTok{,}
+                       \AttributeTok{labels =} \FunctionTok{c}\NormalTok{(}\StringTok{"≤0.25"}\NormalTok{, }\StringTok{"0.5"}\NormalTok{, }\StringTok{"1"}\NormalTok{, }\StringTok{"2"}\NormalTok{, }\StringTok{"≥4"}\NormalTok{),}
+                       \AttributeTok{name =} \StringTok{"Fair{-}share}\SpecialCharTok{\textbackslash{}n}\StringTok{ratio"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_void}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-fairshare-1.pdf}}
+
+}
+
+\caption{\label{fig-fairshare}Fair-share ratio, 2016--2025: a district's
+share of flood control money divided by its share of exposed people. Red
+districts receive less than their exposure suggests; blue, more.}
+
+\end{figure}%
 
 \textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
 Notebook}}
+
+The funding-year totals show how the budget changed over the period and
+how much of it came through foreign-assisted (ODA) projects.
+
+\protect\phantomsection\label{cell-fig-years}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{yr }\OtherTok{\textless{}{-}}\NormalTok{ panel }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(year) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarise}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Regular flood program}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{sum}\NormalTok{(spend\_regular\_flood),}
+            \StringTok{\textasciigrave{}}\AttributeTok{Other regular lines}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{sum}\NormalTok{(spend\_regular\_other),}
+            \StringTok{\textasciigrave{}}\AttributeTok{Unprogrammed appropriations}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{sum}\NormalTok{(spend\_unprogrammed),}
+            \StringTok{\textasciigrave{}}\AttributeTok{Disaster funds}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{sum}\NormalTok{(spend\_disaster),}
+            \StringTok{\textasciigrave{}}\AttributeTok{Other / unlabelled}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{sum}\NormalTok{(spend\_foreign }\SpecialCharTok{+}
+\NormalTok{              spend\_outside\_other }\SpecialCharTok{+}\NormalTok{ spend\_mislabelled }\SpecialCharTok{+}
+\NormalTok{              spend\_missing),}
+            \StringTok{\textasciigrave{}}\AttributeTok{ODA (NEP)}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{sum}\NormalTok{(oda\_amt, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{pivot\_longer}\NormalTok{(}\SpecialCharTok{{-}}\NormalTok{year, }\AttributeTok{names\_to =} \StringTok{"channel"}\NormalTok{, }\AttributeTok{values\_to =} \StringTok{"amt"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{channel =} \FunctionTok{fct\_inorder}\NormalTok{(channel))}
+\FunctionTok{ggplot}\NormalTok{(yr, }\FunctionTok{aes}\NormalTok{(}\FunctionTok{factor}\NormalTok{(year), amt }\SpecialCharTok{/} \FloatTok{1e9}\NormalTok{, }\AttributeTok{fill =}\NormalTok{ channel)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_manual}\NormalTok{(}\AttributeTok{values =}\NormalTok{ cb\_palette) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \ConstantTok{NULL}\NormalTok{, }\AttributeTok{y =} \StringTok{"₱ billions"}\NormalTok{, }\AttributeTok{fill =} \ConstantTok{NULL}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"bottom"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-years-1.pdf}}
+
+}
+
+\caption{\label{fig-years}Flood control money by funding year and
+channel (₱ billions). ODA is the NEP's foreign-assisted flood lines.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+Plotting money against exposed population on log scales previews the H2
+regression. If allocation were proportional, districts would lie along a
+line with slope 1 (dashed).
+
+\protect\phantomsection\label{cell-fig-scatter}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{m1d }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(}\FunctionTok{log}\NormalTok{(spend) }\SpecialCharTok{\textasciitilde{}} \FunctionTok{log}\NormalTok{(pop\_exposed),}
+          \AttributeTok{data =} \FunctionTok{filter}\NormalTok{(cs, pop\_exposed }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{))}
+\NormalTok{b1d }\OtherTok{\textless{}{-}} \FunctionTok{coef}\NormalTok{(m1d)[}\DecValTok{2}\NormalTok{]}
+\NormalTok{mx }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(}\FunctionTok{log}\NormalTok{(cs}\SpecialCharTok{$}\NormalTok{pop\_exposed[cs}\SpecialCharTok{$}\NormalTok{pop\_exposed }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{]))}
+\NormalTok{my }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(}\FunctionTok{log}\NormalTok{(cs}\SpecialCharTok{$}\NormalTok{spend[cs}\SpecialCharTok{$}\NormalTok{pop\_exposed }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{]))}
+\FunctionTok{ggplot}\NormalTok{(}\FunctionTok{filter}\NormalTok{(cs, pop\_exposed }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{),}
+       \FunctionTok{aes}\NormalTok{(pop\_exposed, spend)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.6}\NormalTok{, }\AttributeTok{colour =}\NormalTok{ cb\_palette[}\DecValTok{5}\NormalTok{]) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{colour =} \StringTok{"black"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_abline}\NormalTok{(}\AttributeTok{intercept =}\NormalTok{ (my }\SpecialCharTok{{-}}\NormalTok{ mx) }\SpecialCharTok{/} \FunctionTok{log}\NormalTok{(}\DecValTok{10}\NormalTok{), }\AttributeTok{slope =} \DecValTok{1}\NormalTok{,}
+              \AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{, }\AttributeTok{colour =} \StringTok{"grey40"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_log10}\NormalTok{(}\AttributeTok{labels =} \FunctionTok{label\_comma}\NormalTok{()) }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_log10}\NormalTok{(}\AttributeTok{labels =} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{peso}\NormalTok{(x)) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"People in medium/high flood hazard zones"}\NormalTok{,}
+       \AttributeTok{y =} \StringTok{"Flood control money, 2016–2025"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+`geom_smooth()` using formula = 'y ~ x'
+\end{verbatim}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-scatter-1.pdf}}
+
+}
+
+\caption{\label{fig-scatter}District flood control money against exposed
+population, 2016--2025 (log scales). Solid: fitted slope. Dashed:
+proportional allocation (slope 1).}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+Across districts, money rises with exposure but far more slowly than
+proportional allocation would imply (Figure~\ref{fig-scatter}). Doubling
+a district's exposed population is associated with about 20\% more
+money. Spending has also risen steeply since 2022, driven by both the
+regular flood program and other regular budget lines, with Unprogrammed
+Appropriations appearing only in 2023--2024 (Figure~\ref{fig-years}).
+
+\subsection{Hypothesis Testing}\label{hypothesis-testing}
+
+\subsubsection{H1: Are contracts concentrated in flood-hazard
+zones?}\label{h1-are-contracts-concentrated-in-flood-hazard-zones}
+
+To test H1, the observed share of contracts in hazard cells is compared
+with the 999 simulated patterns described in step 2 of the methods, for
+the full period and for each budget period.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mc\_tab }\OtherTok{\textless{}{-}} \FunctionTok{map\_dfr}\NormalTok{(}\FunctionTok{names}\NormalTok{(mc), }\ControlFlowTok{function}\NormalTok{(p) \{}
+\NormalTok{  m }\OtherTok{\textless{}{-}}\NormalTok{ mc[[p]]}
+  \FunctionTok{map\_dfr}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"pop"}\NormalTok{, }\StringTok{"land"}\NormalTok{), }\ControlFlowTok{function}\NormalTok{(ty) \{}
+\NormalTok{    s }\OtherTok{\textless{}{-}}\NormalTok{ m}\SpecialCharTok{$}\NormalTok{sims[[ty]]}
+    \FunctionTok{tibble}\NormalTok{(}\AttributeTok{Period =}\NormalTok{ p,}
+           \AttributeTok{Null =} \FunctionTok{ifelse}\NormalTok{(ty }\SpecialCharTok{==} \StringTok{"pop"}\NormalTok{, }\StringTok{"Population{-}weighted"}\NormalTok{,}
+                         \StringTok{"Uniform over land"}\NormalTok{),}
+           \AttributeTok{Contracts =}\NormalTok{ m}\SpecialCharTok{$}\NormalTok{n,}
+           \StringTok{\textasciigrave{}}\AttributeTok{Observed share}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{pct}\NormalTok{(m}\SpecialCharTok{$}\NormalTok{obs[}\StringTok{"count"}\NormalTok{]),}
+           \StringTok{\textasciigrave{}}\AttributeTok{Null mean}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{pct}\NormalTok{(}\FunctionTok{mean}\NormalTok{(s[, }\StringTok{"count"}\NormalTok{])),}
+           \StringTok{\textasciigrave{}}\AttributeTok{p (one{-}sided, \textgreater{})}\StringTok{\textasciigrave{}} \OtherTok{=}\NormalTok{ (}\FunctionTok{sum}\NormalTok{(s[, }\StringTok{"count"}\NormalTok{] }\SpecialCharTok{\textgreater{}=}
+\NormalTok{                                   m}\SpecialCharTok{$}\NormalTok{obs[}\StringTok{"count"}\NormalTok{]) }\SpecialCharTok{+} \DecValTok{1}\NormalTok{) }\SpecialCharTok{/} \DecValTok{1000}\NormalTok{,}
+           \StringTok{\textasciigrave{}}\AttributeTok{Observed peso share}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{pct}\NormalTok{(m}\SpecialCharTok{$}\NormalTok{obs[}\StringTok{"pesos"}\NormalTok{]),}
+           \StringTok{\textasciigrave{}}\AttributeTok{Null peso mean}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{pct}\NormalTok{(}\FunctionTok{mean}\NormalTok{(s[, }\StringTok{"pesos"}\NormalTok{])))}
+\NormalTok{  \})}
+\NormalTok{\})}
+\FunctionTok{kable}\NormalTok{(mc\_tab, }\AttributeTok{caption =} \StringTok{"Share of contracts in medium/high flood{-}hazard cells versus 999 simulated patterns"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0855}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1709}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0855}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1282}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0855}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1453}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1709}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1282}}@{}}
+\caption{Share of contracts in medium/high flood-hazard cells versus 999
+simulated patterns}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Period
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Contracts
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed share
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null mean
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+p (one-sided, \textgreater)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed peso share
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null peso mean
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Period
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Contracts
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed share
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null mean
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+p (one-sided, \textgreater)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed peso share
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null peso mean
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2016-2025 & Population-weighted & 31512 & 55.2\% & 27.7\% & 0.001 &
+59.5\% & 27.7\% \\
+2016-2025 & Uniform over land & 31512 & 55.2\% & 12.2\% & 0.001 & 59.5\%
+& 12.2\% \\
+2016-2022 & Population-weighted & 17913 & 53.6\% & 27.8\% & 0.001 &
+58.0\% & 27.8\% \\
+2016-2022 & Uniform over land & 17913 & 53.6\% & 12.2\% & 0.001 & 58.0\%
+& 12.2\% \\
+2023-2025 & Population-weighted & 13599 & 57.4\% & 27.7\% & 0.001 &
+60.6\% & 27.8\% \\
+2023-2025 & Uniform over land & 13599 & 57.4\% & 12.2\% & 0.001 & 60.6\%
+& 12.2\% \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+The histogram shows the population-weighted null distribution. If the
+observed share (red line) sits in the right tail, contracts are more
+concentrated in hazard zones than population alone would predict.
+
+\protect\phantomsection\label{cell-fig-mc}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{s\_all }\OtherTok{\textless{}{-}}\NormalTok{ mc[[}\StringTok{"2016{-}2025"}\NormalTok{]]}
+\FunctionTok{tibble}\NormalTok{(}\AttributeTok{sim =}\NormalTok{ s\_all}\SpecialCharTok{$}\NormalTok{sims}\SpecialCharTok{$}\NormalTok{pop[, }\StringTok{"count"}\NormalTok{]) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(sim)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_histogram}\NormalTok{(}\AttributeTok{bins =} \DecValTok{40}\NormalTok{, }\AttributeTok{fill =}\NormalTok{ cb\_palette[}\DecValTok{2}\NormalTok{]) }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =}\NormalTok{ s\_all}\SpecialCharTok{$}\NormalTok{obs[}\StringTok{"count"}\NormalTok{], }\AttributeTok{colour =} \StringTok{"\#B2182B"}\NormalTok{,}
+             \AttributeTok{linewidth =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_continuous}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ percent) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Share of contracts in medium/high hazard cells"}\NormalTok{,}
+       \AttributeTok{y =} \StringTok{"Simulations"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-mc-1.pdf}}
+
+}
+
+\caption{\label{fig-mc}Monte Carlo distribution (999 simulations) of the
+share of contracts in medium/high hazard cells if contracts were placed
+where people live. Red line: observed share, 2016--2025.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{o  }\OtherTok{\textless{}{-}}\NormalTok{ s\_all}\SpecialCharTok{$}\NormalTok{obs[}\StringTok{"count"}\NormalTok{]}
+\NormalTok{np }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(s\_all}\SpecialCharTok{$}\NormalTok{sims}\SpecialCharTok{$}\NormalTok{pop[, }\StringTok{"count"}\NormalTok{])}
+\NormalTok{pp }\OtherTok{\textless{}{-}}\NormalTok{ (}\FunctionTok{sum}\NormalTok{(s\_all}\SpecialCharTok{$}\NormalTok{sims}\SpecialCharTok{$}\NormalTok{pop[, }\StringTok{"count"}\NormalTok{] }\SpecialCharTok{\textgreater{}=}\NormalTok{ o) }\SpecialCharTok{+} \DecValTok{1}\NormalTok{) }\SpecialCharTok{/} \DecValTok{1000}
+\end{Highlighting}
+\end{Shaded}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+Of the 31,512 geolocated contracts in mapped districts, 55.2\% lie in
+medium/high-hazard cells, compared with 27.7\% expected if contracts
+were placed in proportion to population (Monte Carlo p = 0.001).
+Contracts are therefore more concentrated in hazard zones than
+population alone would predict, which is consistent with at least some
+hazard targeting at the project-siting level. The district-level tests
+below ask whether the \emph{amount} of money follows exposure.
+
+\subsubsection{H2: Is district spending proportional to
+exposure?}\label{h2-is-district-spending-proportional-to-exposure}
+
+H2 is tested with the staged regressions from step 3 of the methods.
+Each model adds a block of controls, so the table shows how the exposure
+coefficient changes as size and geography are accounted for. The bottom
+rows report R² and the residual Moran's I for each model.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{f }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}
+  \AttributeTok{M1 =}\NormalTok{ ls }\SpecialCharTok{\textasciitilde{}}\NormalTok{ lexp }\SpecialCharTok{+}\NormalTok{ zero\_exposed\_flag,}
+  \AttributeTok{M2 =}\NormalTok{ ls }\SpecialCharTok{\textasciitilde{}}\NormalTok{ lhigh }\SpecialCharTok{+}\NormalTok{ lmed }\SpecialCharTok{+}\NormalTok{ llow }\SpecialCharTok{+}\NormalTok{ zero\_exposed\_flag }\SpecialCharTok{+}\NormalTok{ poverty\_avg,}
+  \AttributeTok{M3 =}\NormalTok{ ls }\SpecialCharTok{\textasciitilde{}}\NormalTok{ lhigh }\SpecialCharTok{+}\NormalTok{ lmed }\SpecialCharTok{+}\NormalTok{ llow }\SpecialCharTok{+}\NormalTok{ zero\_exposed\_flag }\SpecialCharTok{+}\NormalTok{ poverty\_avg }\SpecialCharTok{+}
+\NormalTok{    lpop }\SpecialCharTok{+}\NormalTok{ larea }\SpecialCharTok{+}\NormalTok{ ldist }\SpecialCharTok{+}\NormalTok{ island }\SpecialCharTok{+}\NormalTok{ barmm,}
+  \AttributeTok{M4 =}\NormalTok{ ls }\SpecialCharTok{\textasciitilde{}}\NormalTok{ lhigh }\SpecialCharTok{+}\NormalTok{ lmed }\SpecialCharTok{+}\NormalTok{ llow }\SpecialCharTok{+}\NormalTok{ zero\_exposed\_flag }\SpecialCharTok{+}\NormalTok{ poverty\_avg }\SpecialCharTok{+}
+\NormalTok{    lpop }\SpecialCharTok{+}\NormalTok{ larea }\SpecialCharTok{+}\NormalTok{ ldist }\SpecialCharTok{+}\NormalTok{ island }\SpecialCharTok{+}\NormalTok{ barmm }\SpecialCharTok{+}\NormalTok{ oda\_any)}
+\NormalTok{fits }\OtherTok{\textless{}{-}} \FunctionTok{map}\NormalTok{(f, lm, }\AttributeTok{data =}\NormalTok{ cs\_df)}
+
+\NormalTok{stars }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(p) }\FunctionTok{case\_when}\NormalTok{(p }\SpecialCharTok{\textless{}} \FloatTok{0.01} \SpecialCharTok{\textasciitilde{}} \StringTok{"***"}\NormalTok{, p }\SpecialCharTok{\textless{}} \FloatTok{0.05} \SpecialCharTok{\textasciitilde{}} \StringTok{"**"}\NormalTok{,}
+\NormalTok{                               p }\SpecialCharTok{\textless{}} \FloatTok{0.1} \SpecialCharTok{\textasciitilde{}} \StringTok{"*"}\NormalTok{, }\ConstantTok{TRUE} \SpecialCharTok{\textasciitilde{}} \StringTok{""}\NormalTok{)}
+\NormalTok{coef\_tab }\OtherTok{\textless{}{-}} \FunctionTok{imap\_dfr}\NormalTok{(fits, }\ControlFlowTok{function}\NormalTok{(m, nm) \{}
+\NormalTok{  ct }\OtherTok{\textless{}{-}} \FunctionTok{coeftest}\NormalTok{(m, }\AttributeTok{vcov. =} \FunctionTok{vcovHC}\NormalTok{(m, }\AttributeTok{type =} \StringTok{"HC1"}\NormalTok{))}
+  \FunctionTok{tibble}\NormalTok{(}\AttributeTok{term =} \FunctionTok{rownames}\NormalTok{(ct), }\AttributeTok{model =}\NormalTok{ nm,}
+         \AttributeTok{cell =} \FunctionTok{paste0}\NormalTok{(}\FunctionTok{fmt}\NormalTok{(ct[, }\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{), }\FunctionTok{stars}\NormalTok{(ct[, }\DecValTok{4}\NormalTok{]), }\StringTok{" ("}\NormalTok{,}
+                       \FunctionTok{fmt}\NormalTok{(ct[, }\DecValTok{2}\NormalTok{], }\DecValTok{3}\NormalTok{), }\StringTok{")"}\NormalTok{))}
+\NormalTok{\}) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(term }\SpecialCharTok{!=} \StringTok{"(Intercept)"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{pivot\_wider}\NormalTok{(}\AttributeTok{names\_from =}\NormalTok{ model, }\AttributeTok{values\_from =}\NormalTok{ cell,}
+              \AttributeTok{values\_fill =} \StringTok{""}\NormalTok{)}
+\NormalTok{labs\_terms }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\AttributeTok{lexp =} \StringTok{"log exposed (med+high)"}\NormalTok{,}
+  \AttributeTok{lhigh =} \StringTok{"log exposed, high hazard"}\NormalTok{,}
+  \AttributeTok{lmed =} \StringTok{"log exposed, medium hazard"}\NormalTok{,}
+  \AttributeTok{llow =} \StringTok{"log exposed, low hazard"}\NormalTok{,}
+  \AttributeTok{zero\_exposed\_flag =} \StringTok{"zero{-}exposure flag"}\NormalTok{,}
+  \AttributeTok{poverty\_avg =} \StringTok{"poverty incidence (\%)"}\NormalTok{, }\AttributeTok{lpop =} \StringTok{"log population"}\NormalTok{,}
+  \AttributeTok{larea =} \StringTok{"log area"}\NormalTok{, }\AttributeTok{ldist =} \StringTok{"log distance to Manila"}\NormalTok{,}
+  \AttributeTok{islandNCR =} \StringTok{"NCR"}\NormalTok{, }\AttributeTok{islandVisayas =} \StringTok{"Visayas"}\NormalTok{,}
+  \AttributeTok{islandMindanao =} \StringTok{"Mindanao"}\NormalTok{, }\AttributeTok{barmm =} \StringTok{"BARMM"}\NormalTok{,}
+  \AttributeTok{oda\_any =} \StringTok{"any ODA project"}\NormalTok{)}
+\NormalTok{coef\_tab}\SpecialCharTok{$}\NormalTok{term }\OtherTok{\textless{}{-}}\NormalTok{ labs\_terms[coef\_tab}\SpecialCharTok{$}\NormalTok{term]}
+
+\NormalTok{mt }\OtherTok{\textless{}{-}} \FunctionTok{map}\NormalTok{(fits, }\SpecialCharTok{\textasciitilde{}} \FunctionTok{lm.morantest}\NormalTok{(.x, lw))}
+\NormalTok{fit\_rows }\OtherTok{\textless{}{-}} \FunctionTok{tibble}\NormalTok{(}
+  \AttributeTok{term =} \FunctionTok{c}\NormalTok{(}\StringTok{"N"}\NormalTok{, }\StringTok{"R²"}\NormalTok{, }\StringTok{"Residual Moran\textquotesingle{}s I"}\NormalTok{),}
+  \AttributeTok{M1 =} \FunctionTok{c}\NormalTok{(}\FunctionTok{nobs}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M1), }\FunctionTok{fmt}\NormalTok{(}\FunctionTok{summary}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M1)}\SpecialCharTok{$}\NormalTok{r.squared, }\DecValTok{3}\NormalTok{),}
+         \FunctionTok{fmt}\NormalTok{(mt}\SpecialCharTok{$}\NormalTok{M1}\SpecialCharTok{$}\NormalTok{estimate[}\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{)),}
+  \AttributeTok{M2 =} \FunctionTok{c}\NormalTok{(}\FunctionTok{nobs}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M2), }\FunctionTok{fmt}\NormalTok{(}\FunctionTok{summary}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M2)}\SpecialCharTok{$}\NormalTok{r.squared, }\DecValTok{3}\NormalTok{),}
+         \FunctionTok{fmt}\NormalTok{(mt}\SpecialCharTok{$}\NormalTok{M2}\SpecialCharTok{$}\NormalTok{estimate[}\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{)),}
+  \AttributeTok{M3 =} \FunctionTok{c}\NormalTok{(}\FunctionTok{nobs}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M3), }\FunctionTok{fmt}\NormalTok{(}\FunctionTok{summary}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M3)}\SpecialCharTok{$}\NormalTok{r.squared, }\DecValTok{3}\NormalTok{),}
+         \FunctionTok{fmt}\NormalTok{(mt}\SpecialCharTok{$}\NormalTok{M3}\SpecialCharTok{$}\NormalTok{estimate[}\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{)),}
+  \AttributeTok{M4 =} \FunctionTok{c}\NormalTok{(}\FunctionTok{nobs}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M4), }\FunctionTok{fmt}\NormalTok{(}\FunctionTok{summary}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M4)}\SpecialCharTok{$}\NormalTok{r.squared, }\DecValTok{3}\NormalTok{),}
+         \FunctionTok{fmt}\NormalTok{(mt}\SpecialCharTok{$}\NormalTok{M4}\SpecialCharTok{$}\NormalTok{estimate[}\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{)))}
+\FunctionTok{kable}\NormalTok{(}\FunctionTok{bind\_rows}\NormalTok{(coef\_tab, }\FunctionTok{mutate}\NormalTok{(fit\_rows,}
+                                 \FunctionTok{across}\NormalTok{(}\FunctionTok{everything}\NormalTok{(), as.character))),}
+      \AttributeTok{col.names =} \FunctionTok{c}\NormalTok{(}\StringTok{""}\NormalTok{, }\StringTok{"M1"}\NormalTok{, }\StringTok{"M2"}\NormalTok{, }\StringTok{"M3"}\NormalTok{, }\StringTok{"M4"}\NormalTok{),}
+      \AttributeTok{caption =} \StringTok{"Log district flood control money, 2016–2025. Robust (HC1) standard errors in parentheses. *** p\textless{}0.01, ** p\textless{}0.05, * p\textless{}0.1."}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2784}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1753}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1753}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1856}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1856}}@{}}
+\caption{Log district flood control money, 2016--2025. Robust (HC1)
+standard errors in parentheses. *** p\textless0.01, ** p\textless0.05, *
+p\textless0.1.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M3
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M4
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M3
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+M4
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+log exposed (med+high) & 0.258*** (0.059) & & & \\
+zero-exposure flag & 3.070*** (0.757) & 2.169*** (0.702) & 1.264**
+(0.547) & 1.243** (0.549) \\
+log exposed, high hazard & & 0.183*** (0.067) & 0.095 (0.062) & 0.090
+(0.063) \\
+log exposed, medium hazard & & -0.015 (0.118) & 0.012 (0.115) & 0.008
+(0.115) \\
+log exposed, low hazard & & 0.023 (0.094) & 0.003 (0.082) & 0.010
+(0.083) \\
+poverty incidence (\%) & & -0.007 (0.005) & 0.005 (0.006) & 0.005
+(0.006) \\
+log population & & & 0.435*** (0.114) & 0.426*** (0.116) \\
+log area & & & 0.079 (0.075) & 0.082 (0.075) \\
+log distance to Manila & & & 0.095 (0.116) & 0.100 (0.117) \\
+NCR & & & 0.391 (0.250) & 0.339 (0.239) \\
+Visayas & & & -0.557*** (0.179) & -0.558*** (0.179) \\
+Mindanao & & & -0.623*** (0.218) & -0.639*** (0.221) \\
+BARMM & & & -0.945*** (0.267) & -0.990*** (0.277) \\
+any ODA project & & & & 0.125 (0.167) \\
+N & 225 & 225 & 225 & 225 \\
+R² & 0.125 & 0.130 & 0.272 & 0.274 \\
+Residual Moran's I & 0.201 & 0.170 & 0.141 & 0.140 \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{b }\OtherTok{\textless{}{-}} \FunctionTok{coeftest}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M1, }\AttributeTok{vcov. =} \FunctionTok{vcovHC}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M1, }\AttributeTok{type =} \StringTok{"HC1"}\NormalTok{))}
+\NormalTok{t1 }\OtherTok{\textless{}{-}}\NormalTok{ (b[}\StringTok{"lexp"}\NormalTok{, }\DecValTok{1}\NormalTok{] }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{) }\SpecialCharTok{/}\NormalTok{ b[}\StringTok{"lexp"}\NormalTok{, }\DecValTok{2}\NormalTok{]}
+\NormalTok{p1 }\OtherTok{\textless{}{-}} \DecValTok{2} \SpecialCharTok{*} \FunctionTok{pt}\NormalTok{(}\SpecialCharTok{{-}}\FunctionTok{abs}\NormalTok{(t1), }\AttributeTok{df =} \FunctionTok{nobs}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M1) }\SpecialCharTok{{-}} \DecValTok{3}\NormalTok{)}
+\NormalTok{r2 }\OtherTok{\textless{}{-}} \FunctionTok{map\_dbl}\NormalTok{(fits, }\SpecialCharTok{\textasciitilde{}} \FunctionTok{summary}\NormalTok{(.x)}\SpecialCharTok{$}\NormalTok{r.squared)}
+\end{Highlighting}
+\end{Shaded}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+In M1 the exposure slope is 0.26, far below 1; proportional allocation
+is rejected (t = -12.49, p \textless{} 0.001). Exposure explains 13\% of
+the variation in district money. Splitting exposure by severity (M2)
+shows that only \textbf{high-hazard} exposure is associated with more
+money; medium and low hazard are not. Adding size and geography (M3)
+roughly doubles the explained variation to 27\%: larger districts
+receive more, Visayas and Mindanao districts receive substantially less
+than comparable Luzon districts, and BARMM districts less again. The
+high-hazard coefficient weakens once population is controlled for,
+indicating that part of the apparent responsiveness to severe exposure
+reflects district size. ODA presence (M4) adds nothing.
+
+The robustness checks re-estimate M4 on alternative samples and outcome
+definitions, to see whether the main coefficients depend on choices made
+in building the data.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{rob }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}
+  \StringTok{\textasciigrave{}}\AttributeTok{Drop zero{-}exposure districts}\StringTok{\textasciigrave{}} \OtherTok{=}
+    \FunctionTok{lm}\NormalTok{(f}\SpecialCharTok{$}\NormalTok{M4, }\AttributeTok{data =} \FunctionTok{filter}\NormalTok{(cs\_df, zero\_exposed\_flag }\SpecialCharTok{==} \DecValTok{0}\NormalTok{)),}
+  \StringTok{\textasciigrave{}}\AttributeTok{Money placed by coordinates only}\StringTok{\textasciigrave{}} \OtherTok{=}
+    \FunctionTok{lm}\NormalTok{(}\FunctionTok{update}\NormalTok{(f}\SpecialCharTok{$}\NormalTok{M4, ls\_geo }\SpecialCharTok{\textasciitilde{}}\NormalTok{ .), }\AttributeTok{data =}\NormalTok{ cs\_df),}
+  \StringTok{\textasciigrave{}}\AttributeTok{Domestic + ODA money}\StringTok{\textasciigrave{}} \OtherTok{=}
+    \FunctionTok{lm}\NormalTok{(}\FunctionTok{update}\NormalTok{(f}\SpecialCharTok{$}\NormalTok{M4, ls\_oda }\SpecialCharTok{\textasciitilde{}}\NormalTok{ . }\SpecialCharTok{{-}}\NormalTok{ oda\_any), }\AttributeTok{data =}\NormalTok{ cs\_df))}
+\FunctionTok{imap\_dfr}\NormalTok{(rob, }\ControlFlowTok{function}\NormalTok{(m, nm) \{}
+\NormalTok{  ct }\OtherTok{\textless{}{-}} \FunctionTok{coeftest}\NormalTok{(m, }\AttributeTok{vcov. =} \FunctionTok{vcovHC}\NormalTok{(m, }\AttributeTok{type =} \StringTok{"HC1"}\NormalTok{))}
+\NormalTok{  keep }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"lhigh"}\NormalTok{, }\StringTok{"poverty\_avg"}\NormalTok{, }\StringTok{"lpop"}\NormalTok{)}
+  \FunctionTok{tibble}\NormalTok{(}\AttributeTok{Check =}\NormalTok{ nm, }\AttributeTok{Term =}\NormalTok{ labs\_terms[keep],}
+         \AttributeTok{Estimate =} \FunctionTok{fmt}\NormalTok{(ct[keep, }\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{),}
+         \AttributeTok{p =} \FunctionTok{fmt}\NormalTok{(ct[keep, }\DecValTok{4}\NormalTok{], }\DecValTok{3}\NormalTok{))}
+\NormalTok{\}) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{caption =} \StringTok{"Robustness of M4: selected coefficients"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4521}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3425}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1233}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0822}}@{}}
+\caption{Robustness of M4: selected coefficients}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Check
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Term
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estimate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Check
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Term
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estimate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Drop zero-exposure districts & log exposed, high hazard & 0.090 &
+0.154 \\
+Drop zero-exposure districts & poverty incidence (\%) & 0.004 & 0.527 \\
+Drop zero-exposure districts & log population & 0.422 & 0.000 \\
+Money placed by coordinates only & log exposed, high hazard & 0.089 &
+0.162 \\
+Money placed by coordinates only & poverty incidence (\%) & 0.006 &
+0.330 \\
+Money placed by coordinates only & log population & 0.435 & 0.000 \\
+Domestic + ODA money & log exposed, high hazard & 0.127 & 0.040 \\
+Domestic + ODA money & poverty incidence (\%) & 0.004 & 0.573 \\
+Domestic + ODA money & log population & 0.461 & 0.000 \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+\subsubsection{H3: Is the unexplained spending spatially
+clustered?}\label{h3-is-the-unexplained-spending-spatially-clustered}
+
+H3 asks whether the spending left unexplained by M4 clusters in space.
+Moran's I of the M4 residuals is computed with the 5-nearest-neighbour
+weights and compared with 999 random permutations (step 4 of the
+methods). The same test is then run on the residuals of the spatial lag
+model (step 5).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mmc4 }\OtherTok{\textless{}{-}} \FunctionTok{moran.mc}\NormalTok{(}\FunctionTok{residuals}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M4), lw, }\AttributeTok{nsim =} \DecValTok{999}\NormalTok{)}
+\NormalTok{sl }\OtherTok{\textless{}{-}} \FunctionTok{lagsarlm}\NormalTok{(f}\SpecialCharTok{$}\NormalTok{M4, }\AttributeTok{data =}\NormalTok{ cs\_df, }\AttributeTok{listw =}\NormalTok{ lw, }\AttributeTok{zero.policy =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{mmcl }\OtherTok{\textless{}{-}} \FunctionTok{moran.mc}\NormalTok{(}\FunctionTok{residuals}\NormalTok{(sl), lw, }\AttributeTok{nsim =} \DecValTok{999}\NormalTok{)}
+\FunctionTok{tibble}\NormalTok{(}\AttributeTok{Model =} \FunctionTok{c}\NormalTok{(}\StringTok{"OLS (M4)"}\NormalTok{, }\StringTok{"Spatial lag (M4)"}\NormalTok{),}
+       \StringTok{\textasciigrave{}}\AttributeTok{Moran\textquotesingle{}s I}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{fmt}\NormalTok{(}\FunctionTok{c}\NormalTok{(mmc4}\SpecialCharTok{$}\NormalTok{statistic, mmcl}\SpecialCharTok{$}\NormalTok{statistic), }\DecValTok{3}\NormalTok{),}
+       \StringTok{\textasciigrave{}}\AttributeTok{Permutation p (999)}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{fmt}\NormalTok{(}\FunctionTok{c}\NormalTok{(mmc4}\SpecialCharTok{$}\NormalTok{p.value, mmcl}\SpecialCharTok{$}\NormalTok{p.value), }\DecValTok{3}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{caption =} \StringTok{"Moran\textquotesingle{}s I of residuals, 999 permutations, 5{-}nearest{-}neighbour weights"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lll@{}}
+\caption{Moran's I of residuals, 999 permutations, 5-nearest-neighbour
+weights}\tabularnewline
+\toprule\noalign{}
+Model & Moran's I & Permutation p (999) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Model & Moran's I & Permutation p (999) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+OLS (M4) & 0.140 & 0.001 \\
+Spatial lag (M4) & 0.024 & 0.240 \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+The permutation histogram shows the values of Moran's I expected if
+residuals were randomly arranged across districts. The observed value is
+the red line.
+
+\protect\phantomsection\label{cell-fig-moran}
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{tibble}\NormalTok{(}\AttributeTok{I =}\NormalTok{ mmc4}\SpecialCharTok{$}\NormalTok{res[}\DecValTok{1}\SpecialCharTok{:}\DecValTok{999}\NormalTok{]) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(I)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_histogram}\NormalTok{(}\AttributeTok{bins =} \DecValTok{40}\NormalTok{, }\AttributeTok{fill =}\NormalTok{ cb\_palette[}\DecValTok{3}\NormalTok{]) }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =}\NormalTok{ mmc4}\SpecialCharTok{$}\NormalTok{statistic, }\AttributeTok{colour =} \StringTok{"\#B2182B"}\NormalTok{,}
+             \AttributeTok{linewidth =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Moran\textquotesingle{}s I under random permutation"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Simulations"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-moran-1.pdf}}
+
+}
+
+\caption{\label{fig-moran}Permutation distribution of Moran's I for M4
+residuals (999 permutations). Red line: observed value.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+Because the lag model passes effects between neighbours, its
+coefficients are summarized as direct, indirect (spillover) and total
+impacts.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{keep }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"lhigh"}\NormalTok{, }\StringTok{"poverty\_avg"}\NormalTok{, }\StringTok{"lpop"}\NormalTok{, }\StringTok{"islandVisayas"}\NormalTok{,}
+          \StringTok{"islandMindanao"}\NormalTok{, }\StringTok{"barmm"}\NormalTok{)}
+\NormalTok{imp }\OtherTok{\textless{}{-}} \FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{  im }\OtherTok{\textless{}{-}} \FunctionTok{summary}\NormalTok{(}\FunctionTok{impacts}\NormalTok{(sl, }\AttributeTok{listw =}\NormalTok{ lw, }\AttributeTok{R =} \DecValTok{500}\NormalTok{), }\AttributeTok{zstats =} \ConstantTok{TRUE}\NormalTok{,}
+                \AttributeTok{short =} \ConstantTok{TRUE}\NormalTok{)}
+  \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{Term =}\NormalTok{ labs\_terms[keep],}
+    \AttributeTok{Direct =} \FunctionTok{fmt}\NormalTok{(im}\SpecialCharTok{$}\NormalTok{res}\SpecialCharTok{$}\NormalTok{direct[keep], }\DecValTok{3}\NormalTok{),}
+    \AttributeTok{Indirect =} \FunctionTok{fmt}\NormalTok{(im}\SpecialCharTok{$}\NormalTok{res}\SpecialCharTok{$}\NormalTok{indirect[keep], }\DecValTok{3}\NormalTok{),}
+    \AttributeTok{Total =} \FunctionTok{fmt}\NormalTok{(im}\SpecialCharTok{$}\NormalTok{res}\SpecialCharTok{$}\NormalTok{total[keep], }\DecValTok{3}\NormalTok{),}
+    \StringTok{\textasciigrave{}}\AttributeTok{p (total)}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{fmt}\NormalTok{(im}\SpecialCharTok{$}\NormalTok{pzmat[keep, }\StringTok{"Total"}\NormalTok{], }\DecValTok{3}\NormalTok{),}
+    \AttributeTok{check.names =} \ConstantTok{FALSE}\NormalTok{)}
+\NormalTok{\}, }\AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+\NormalTok{  ct }\OtherTok{\textless{}{-}} \FunctionTok{summary}\NormalTok{(sl)}\SpecialCharTok{$}\NormalTok{Coef}
+  \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{Term =}\NormalTok{ labs\_terms[keep],}
+    \AttributeTok{Coefficient =} \FunctionTok{fmt}\NormalTok{(ct[keep, }\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{),}
+    \AttributeTok{p =} \FunctionTok{fmt}\NormalTok{(ct[keep, }\DecValTok{4}\NormalTok{], }\DecValTok{3}\NormalTok{), }\AttributeTok{check.names =} \ConstantTok{FALSE}\NormalTok{)}
+\NormalTok{\})}
+\FunctionTok{kable}\NormalTok{(imp, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{,}
+      \AttributeTok{caption =} \FunctionTok{paste0}\NormalTok{(}\StringTok{"Spatial lag model of M4: impacts. ρ = "}\NormalTok{,}
+                       \FunctionTok{fmt}\NormalTok{(sl}\SpecialCharTok{$}\NormalTok{rho, }\DecValTok{3}\NormalTok{), }\StringTok{"; AIC "}\NormalTok{,}
+                       \FunctionTok{fmt}\NormalTok{(}\FunctionTok{AIC}\NormalTok{(sl), }\DecValTok{1}\NormalTok{), }\StringTok{" vs "}\NormalTok{,}
+                       \FunctionTok{fmt}\NormalTok{(}\FunctionTok{AIC}\NormalTok{(fits}\SpecialCharTok{$}\NormalTok{M4), }\DecValTok{1}\NormalTok{), }\StringTok{" for OLS."}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lll@{}}
+\caption{Spatial lag model of M4: impacts. ρ = 0.310; AIC 468.7 vs 476.6
+for OLS.}\tabularnewline
+\toprule\noalign{}
+Term & Coefficient & p \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Term & Coefficient & p \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+log exposed, high hazard & 0.090 & 0.087 \\
+poverty incidence (\%) & 0.005 & 0.449 \\
+log population & 0.475 & 0.000 \\
+Visayas & -0.403 & 0.020 \\
+Mindanao & -0.472 & 0.016 \\
+BARMM & -0.906 & 0.004 \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+Residuals from the full OLS model remain positively autocorrelated
+(Moran's I = 0.140, permutation p = 0.001): districts that receive more
+than the model predicts tend to neighbour other such districts. The
+spatial lag model (ρ = 0.31) fits better and leaves no significant
+residual clustering (p = 0.240), while the substantive pattern for size
+and island group is unchanged.
+
+\subsubsection{H4: Did the relationship change after
+2023?}\label{h4-did-the-relationship-change-after-2023}
+
+H4 uses the district × year panel from step 6 of the methods. The
+interaction terms show whether the exposure and poverty slopes differed
+in the 2023--2025 formula period. A simpler check follows: the
+proportionality slope estimated separately for each budget period.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pn }\OtherTok{\textless{}{-}}\NormalTok{ panel }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(noah\_missing }\SpecialCharTok{==} \DecValTok{0}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{ly =} \FunctionTok{log1p}\NormalTok{(spend\_all), }\AttributeTok{lexp =} \FunctionTok{log1p}\NormalTok{(pop\_exposed),}
+         \AttributeTok{lhigh =} \FunctionTok{log1p}\NormalTok{(exp\_high))}
+\NormalTok{p1m }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(ly }\SpecialCharTok{\textasciitilde{}}\NormalTok{ lexp }\SpecialCharTok{*}\NormalTok{ formula\_period }\SpecialCharTok{+}\NormalTok{ zero\_exposed\_flag }\SpecialCharTok{+}\NormalTok{ poverty }\SpecialCharTok{+}
+            \FunctionTok{factor}\NormalTok{(year), }\AttributeTok{data =}\NormalTok{ pn)}
+\NormalTok{p3m }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(ly }\SpecialCharTok{\textasciitilde{}}\NormalTok{ lhigh }\SpecialCharTok{*}\NormalTok{ formula\_period }\SpecialCharTok{+}\NormalTok{ poverty }\SpecialCharTok{*}\NormalTok{ formula\_period }\SpecialCharTok{+}
+\NormalTok{            zero\_exposed\_flag }\SpecialCharTok{+} \FunctionTok{factor}\NormalTok{(year), }\AttributeTok{data =}\NormalTok{ pn)}
+\NormalTok{ptab }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(m, nm) \{}
+\NormalTok{  ct }\OtherTok{\textless{}{-}} \FunctionTok{coeftest}\NormalTok{(m, }\AttributeTok{vcov. =} \FunctionTok{vcovCL}\NormalTok{(m, }\AttributeTok{cluster =} \SpecialCharTok{\textasciitilde{}}\NormalTok{unit))}
+\NormalTok{  keep }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(ct)[}\FunctionTok{grepl}\NormalTok{(}\StringTok{":|\^{}lexp$|\^{}lhigh$|\^{}poverty$"}\NormalTok{,}
+                             \FunctionTok{rownames}\NormalTok{(ct))]}
+  \FunctionTok{tibble}\NormalTok{(}\AttributeTok{Model =}\NormalTok{ nm, }\AttributeTok{Term =}\NormalTok{ keep, }\AttributeTok{Estimate =} \FunctionTok{fmt}\NormalTok{(ct[keep, }\DecValTok{1}\NormalTok{], }\DecValTok{3}\NormalTok{),}
+         \AttributeTok{SE =} \FunctionTok{fmt}\NormalTok{(ct[keep, }\DecValTok{2}\NormalTok{], }\DecValTok{3}\NormalTok{), }\AttributeTok{p =} \FunctionTok{fmt}\NormalTok{(ct[keep, }\DecValTok{4}\NormalTok{], }\DecValTok{3}\NormalTok{))}
+\NormalTok{\}}
+\FunctionTok{bind\_rows}\NormalTok{(}\FunctionTok{ptab}\NormalTok{(p1m, }\StringTok{"P1"}\NormalTok{), }\FunctionTok{ptab}\NormalTok{(p3m, }\StringTok{"P2"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{caption =} \StringTok{"District × year panel, log(1 + money), year fixed effects, SE clustered by district. Only interactions with the formula period are interpretable alongside year effects."}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lllll@{}}
+\caption{District × year panel, log(1 + money), year fixed effects, SE
+clustered by district. Only interactions with the formula period are
+interpretable alongside year effects.}\tabularnewline
+\toprule\noalign{}
+Model & Term & Estimate & SE & p \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Model & Term & Estimate & SE & p \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+P1 & lexp & 0.446 & 0.122 & 0.000 \\
+P1 & poverty & -0.017 & 0.009 & 0.059 \\
+P1 & lexp:formula\_period & -0.106 & 0.063 & 0.093 \\
+P2 & lhigh & 0.303 & 0.115 & 0.008 \\
+P2 & poverty & -0.028 & 0.010 & 0.004 \\
+P2 & lhigh:formula\_period & -0.016 & 0.059 & 0.779 \\
+P2 & formula\_period:poverty & 0.034 & 0.013 & 0.008 \\
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{slope\_p }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(yrs) \{}
+\NormalTok{  g }\OtherTok{\textless{}{-}}\NormalTok{ panel }\SpecialCharTok{|\textgreater{}} \FunctionTok{filter}\NormalTok{(year }\SpecialCharTok{\%in\%}\NormalTok{ yrs, noah\_missing }\SpecialCharTok{==} \DecValTok{0}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{group\_by}\NormalTok{(unit) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{summarise}\NormalTok{(}\AttributeTok{s =} \FunctionTok{sum}\NormalTok{(spend\_all), }\AttributeTok{e =} \FunctionTok{first}\NormalTok{(pop\_exposed)) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{filter}\NormalTok{(s }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{, e }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{)}
+\NormalTok{  m }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(}\FunctionTok{log}\NormalTok{(s) }\SpecialCharTok{\textasciitilde{}} \FunctionTok{log}\NormalTok{(e), }\AttributeTok{data =}\NormalTok{ g)}
+\NormalTok{  ci }\OtherTok{\textless{}{-}} \FunctionTok{confint}\NormalTok{(m)[}\DecValTok{2}\NormalTok{, ]}
+  \FunctionTok{paste0}\NormalTok{(}\FunctionTok{fmt}\NormalTok{(}\FunctionTok{coef}\NormalTok{(m)[}\DecValTok{2}\NormalTok{]), }\StringTok{" ("}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(ci[}\DecValTok{1}\NormalTok{]), }\StringTok{"–"}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(ci[}\DecValTok{2}\NormalTok{]), }\StringTok{")"}\NormalTok{)}
+\NormalTok{\}}
+\FunctionTok{tibble}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Budget period}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\StringTok{"2016 (Aquino budget)"}\NormalTok{,}
+                           \StringTok{"2017–2022 (Duterte budgets)"}\NormalTok{,}
+                           \StringTok{"2023–2025 (Marcos budgets, BBM formula)"}\NormalTok{),}
+       \StringTok{\textasciigrave{}}\AttributeTok{Proportionality slope (95\% CI)}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\FunctionTok{slope\_p}\NormalTok{(}\DecValTok{2016}\NormalTok{),}
+                                            \FunctionTok{slope\_p}\NormalTok{(}\DecValTok{2017}\SpecialCharTok{:}\DecValTok{2022}\NormalTok{),}
+                                            \FunctionTok{slope\_p}\NormalTok{(}\DecValTok{2023}\SpecialCharTok{:}\DecValTok{2025}\NormalTok{))) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{caption =} \StringTok{"Proportionality slope by budget period (domestic money)"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5634}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4366}}@{}}
+\caption{Proportionality slope by budget period (domestic
+money)}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Budget period
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Proportionality slope (95\% CI)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Budget period
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Proportionality slope (95\% CI)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2016 (Aquino budget) & 0.51 (0.35--0.68) \\
+2017--2022 (Duterte budgets) & 0.29 (0.20--0.38) \\
+2023--2025 (Marcos budgets, BBM formula) & 0.22 (0.11--0.33) \\
+\end{longtable}
+
+\textsubscript{Source:
+\href{https://ban42-sys.github.io/fluffy-succotash/index.qmd.html}{Article
+Notebook}}
+
+The exposure slope is lower in 2023--2025 than in earlier periods, and
+the panel interaction is negative but only marginally significant.
+Poverty behaves differently: before 2023, poorer districts received less
+money for the same exposure, and this penalty disappears in the formula
+period, consistent with the formula's stated poverty adjustment.
 
 \subsection{Discussion}\label{discussion}
 
+Three findings stand out:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  District flood control money is only weakly related to flood need: the
+  proportionality slope is around a quarter, and exposure explains a
+  small share of the variation.
+\item
+  Size and geography matter more than need: population, island group and
+  BARMM status explain more of the variation than exposure, severity or
+  poverty.
+\item
+  The unexplained remainder is spatially clustered, which a spatial lag
+  model absorbs but does not explain.
+\end{enumerate}
+
+Several limitations apply:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  The NOAH 100-year maps capture riverine and lowland flooding better
+  than flash floods and storm surge, and five districts have no map.
+\item
+  About 45\% of 2016--2017 money is placed by engineering office rather
+  than coordinates.
+\item
+  Poverty for highly urbanized cities is rounded to whole percentages.
+\item
+  ODA amounts are planned NEP figures spread equally across project
+  municipalities.
+\end{enumerate}
+
+Finally, the results are associations: the 2023 comparison coincides
+with a change of administration, and no design here isolates a causal
+effect.
+
 \subsection{Conclusion}\label{conclusion}
 
-Our evidence indicates that the spatial dynamics of \textbf{conflict}
-differ from the spatial dynamics of \textbf{misgovernance}. Whereas
+Philippine flood control spending between 2016 and 2025 did not follow
+flood risk in proportion: districts with more people exposed to serious
+flooding received more, but far less than proportionally more, and the
+link weakened in the 2023--2025 formula period even as the poverty
+penalty disappeared. Flood exposure alone explains about 13\% of the
+variation in district spending; adding size and geography raises this to
+about 27\%. The remaining variation is unexplained and spatially
+clustered.
+
+\textbf{Roadmap.} Next steps are (1) adding terrain (slope and
+ruggedness) to separate cost from allocation; (2) a political block
+matched to each funding year's Congress, covering House leadership
+positions, alignment with the President's coalition and political
+dynasties; (3) a typhoon-shock design testing whether spending responds
+to realized disasters; and (4) a close-election regression discontinuity
+following Hartmann and Ravanilla
+(\citeproc{ref-hartmann_nepotism_2026}{2026}) to identify causal
+political effects.
+
+\subsection*{References}\label{references}
+\addcontentsline{toc}{subsection}{References}
 
 \protect\phantomsection\label{refs}
 \begin{CSLReferences}{1}{0}
-\bibitem[\citeproctext]{ref-berger_myanmars_2021}
-Berger, Miriam. 2021.
-{``\href{https://www.washingtonpost.com/world/2021/02/06/myanmars-military-built-new-capital-haven-power-other-countries-have-tried-that-too/}{Myanmar's
-Military Built a New Capital as a Haven for Power. {Other} Countries
-Have Tried That, Too.}''} \emph{Washington Post}, February 6, 2021.
+\bibitem[\citeproctext]{ref-ali_dynasties_2016}
+Ali. 2016. {``Do Political Dynasties Hinder Development?''}
 
-\bibitem[\citeproctext]{ref-campante_capital_2019}
-Campante, Filipe R., Quoc-Anh Do, and Bernardo Guimaraes. 2019.
-{``\href{https://doi.org/10.1257/app.20170111}{Capital {Cities},
-{Conflict}, and {Misgovernance}}.''} \emph{American Economic Journal:
-Applied Economics} 11 (3): 298--337.
+\bibitem[\citeproctext]{ref-hartmann_nepotism_2026}
+Hartmann, and Ravanilla. 2026.
+{``\href{https://extranet.sioe.org/uploads/sioe2026/ravanilla-2026-01-08_9956.pdf}{Cycles
+of Nepotism}.''}
 
-\bibitem[\citeproctext]{ref-hall_population_2019}
-Hall, Ola, Maria Francisca Archila Bustos, Niklas Boke Olén, and Thomas
-Niedomysl. 2019.
-{``\href{https://doi.org/10.1038/s41597-019-0250-z}{Population Centroids
-of the World Administrative Units from Nighttime Lights 1992-2013}.''}
-\emph{Scientific Data} 6 (1): 235.
-
-\bibitem[\citeproctext]{ref-sackur_equatorial_2012}
-Sackur, Stephen. 2012.
-{``\href{https://www.bbc.com/news/magazine-20731448}{Equatorial
-{Guinea}: {Obiang}'s Future Capital, {Oyala}}.''} \emph{BBC News:
-Magazine}, December 14, 2012.
+\bibitem[\citeproctext]{ref-pcij_dpwh_guide_2026}
+Philippine Center for Investigative Journalism. 2026.
+{``\href{https://pcij.org/2026/10/06/guide-dpwh-projects/}{Guide to
+{DPWH} Projects}.''} October 6, 2026.
 
 \end{CSLReferences}
 
